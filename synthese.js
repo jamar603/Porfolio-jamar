@@ -17,6 +17,8 @@
     table.classList.toggle('has-focus', n > 0);
     chips.forEach(chip => chip.setAttribute('aria-pressed', String(Number(chip.dataset.focus) === n)));
     panels.forEach(panel => { panel.hidden = Number(panel.dataset.panel) !== n; });
+    // the competence panel takes the place of the row preview, beside (or under) the table: the table never moves
+    section.classList.toggle('has-comp-focus', n > 0);
     // phones: keep the active chip visible in its horizontal row
     const active = chips.find(chip => Number(chip.dataset.focus) === n);
     const chipRow = active?.parentElement;
@@ -116,7 +118,37 @@
   const card = document.createElement('aside');
   card.className = 'synth-loupe';
   card.setAttribute('aria-live', 'polite');
-  layout.append(wrap, card);
+  // side column: the panel of the chosen competence (C1–C6), otherwise the preview of the hovered row
+  const side = document.createElement('div');
+  side.className = 'synth-side';
+  layout.append(wrap, side);
+  // beside the table, the panel is never taller than the table (it scrolls inside): the section keeps its height
+  new ResizeObserver(() => layout.style.setProperty('--table-h', `${Math.round(wrap.offsetHeight)}px`)).observe(wrap);
+  side.append(...panels, card);
+  panels.forEach(panel => {
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'sf-close';
+    close.setAttribute('aria-label', 'Fermer la compétence, revenir à la vue d’ensemble');
+    close.title = 'Vue d’ensemble (0)';
+    close.textContent = '×';
+    close.addEventListener('click', () => {
+      setFocus(0);
+      section.querySelector('.synth-chips [data-focus="0"]')?.focus({ preventScroll: true });
+    });
+    panel.querySelector('.synth-focus-head')?.append(close);
+    // a réalisation of the panel lights up its row in the table
+    panel.querySelectorAll('[data-open-article]').forEach(link => {
+      const row = table.querySelector(`tr[data-article="${CSS.escape(link.dataset.openArticle)}"]`);
+      if (!row) return;
+      const on = () => row.classList.add('is-hl');
+      const off = () => row.classList.remove('is-hl');
+      link.addEventListener('pointerenter', on);
+      link.addEventListener('pointerleave', off);
+      link.addEventListener('focus', on);
+      link.addEventListener('blur', off);
+    });
+  });
   const competences = preview.competences || [];
   let shownRow = null;
 
