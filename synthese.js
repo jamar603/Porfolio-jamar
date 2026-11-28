@@ -16,9 +16,12 @@
     focus = n;
     table.classList.toggle('has-focus', n > 0);
     chips.forEach(chip => chip.setAttribute('aria-pressed', String(Number(chip.dataset.focus) === n)));
+    // competence panel in the side column (in place of the row preview); 0 = overview, panel closed
     panels.forEach(panel => { panel.hidden = Number(panel.dataset.panel) !== n; });
-    // the competence panel takes the place of the row preview, beside (or under) the table: the table never moves
-    section.classList.toggle('has-comp-focus', n > 0);
+    panels.find(panel => !panel.hidden)?.querySelector('.sf-rail')?.scrollTo({ top: 0 });
+    section.classList.toggle('has-band', n > 0);
+    section.querySelector('.sf-band')?.setAttribute('aria-hidden', String(n === 0));
+    updateRails();
     // phones: keep the active chip visible in its horizontal row
     const active = chips.find(chip => Number(chip.dataset.focus) === n);
     const chipRow = active?.parentElement;
@@ -35,8 +38,14 @@
 
   section.querySelector('.synth-chips').addEventListener('click', event => {
     const chip = event.target.closest('[data-focus]');
-    if (chip) setFocus(Number(chip.dataset.focus));
+    // a second click on the open competence closes the band
+    if (chip) setFocus(Number(chip.dataset.focus) === focus ? 0 : Number(chip.dataset.focus));
   });
+  section.querySelectorAll('[data-focus-close]').forEach(button => button.addEventListener('click', () => {
+    setFocus(0);
+    section.querySelector('.synth-chips [data-focus="0"]')?.focus({ preventScroll: true });
+  }));
+  section.querySelector('.sf-band')?.setAttribute('aria-hidden', 'true');
 
   // clicking a competence column header toggles its highlight
   table.querySelectorAll('thead th[data-col]').forEach(th => {
@@ -118,37 +127,14 @@
   const card = document.createElement('aside');
   card.className = 'synth-loupe';
   card.setAttribute('aria-live', 'polite');
-  // side column: the panel of the chosen competence (C1–C6), otherwise the preview of the hovered row
+  // side column: the row preview, or the panel of the chosen competence (C1–C6) in its place;
+  // beside the table on a wide screen, under it otherwise: opening a competence never moves the table
   const side = document.createElement('div');
   side.className = 'synth-side';
   layout.append(wrap, side);
-  // beside the table, the panel is never taller than the table (it scrolls inside): the section keeps its height
+  side.append(...[section.querySelector('.sf-band'), card].filter(Boolean));
+  // the panel is never taller than the table (style.css --table-h): the section keeps its height
   new ResizeObserver(() => layout.style.setProperty('--table-h', `${Math.round(wrap.offsetHeight)}px`)).observe(wrap);
-  side.append(...panels, card);
-  panels.forEach(panel => {
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'sf-close';
-    close.setAttribute('aria-label', 'Fermer la compétence, revenir à la vue d’ensemble');
-    close.title = 'Vue d’ensemble (0)';
-    close.textContent = '×';
-    close.addEventListener('click', () => {
-      setFocus(0);
-      section.querySelector('.synth-chips [data-focus="0"]')?.focus({ preventScroll: true });
-    });
-    panel.querySelector('.synth-focus-head')?.append(close);
-    // a réalisation of the panel lights up its row in the table
-    panel.querySelectorAll('[data-open-article]').forEach(link => {
-      const row = table.querySelector(`tr[data-article="${CSS.escape(link.dataset.openArticle)}"]`);
-      if (!row) return;
-      const on = () => row.classList.add('is-hl');
-      const off = () => row.classList.remove('is-hl');
-      link.addEventListener('pointerenter', on);
-      link.addEventListener('pointerleave', off);
-      link.addEventListener('focus', on);
-      link.addEventListener('blur', off);
-    });
-  });
   const competences = preview.competences || [];
   let shownRow = null;
 
@@ -223,5 +209,49 @@
   articleRows.forEach(row => {
     row.addEventListener('pointerenter', () => show(row));
     row.querySelector('th a')?.addEventListener('focus', () => show(row));
+  });
+})();
+
+// ---------- competence panel (index.php .sf-strip): pictures of the réalisations of a competence ----------
+// ‹ › buttons when the pictures overflow the row; a picture lights up its row of the table and the other way round
+function updateRails() {
+  document.querySelectorAll('#synthese .sf-strip:not([hidden]) .sf-rail').forEach(rail => {
+    const cards = rail.querySelector('.sf-cards');
+    const max = cards.scrollWidth - cards.clientWidth;
+    rail.classList.toggle('can-prev', cards.scrollLeft > 4);
+    rail.classList.toggle('can-next', cards.scrollLeft < max - 4);
+  });
+}
+(() => {
+  const section = document.getElementById('synthese');
+  const table = section?.querySelector('.synth-table');
+  if (!table) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  section.querySelectorAll('.sf-rail').forEach(rail => {
+    const cards = rail.querySelector('.sf-cards');
+    rail.querySelectorAll('[data-rail]').forEach(button => button.addEventListener('click', () => {
+      cards.scrollBy({ left: Number(button.dataset.rail) * cards.clientWidth * 0.8, behavior: reduce.matches ? 'auto' : 'smooth' });
+    }));
+    cards.addEventListener('scroll', () => requestAnimationFrame(updateRails), { passive: true });
+  });
+  window.addEventListener('resize', updateRails, { passive: true });
+  window.addEventListener('load', updateRails);
+  updateRails();
+
+  const rowOf = id => table.querySelector(`tr[data-article="${CSS.escape(id)}"]`);
+  section.querySelectorAll('.sf-card').forEach(card => {
+    const row = rowOf(card.dataset.openArticle);
+    if (!row) return;
+    const on = () => row.classList.add('is-hl');
+    const off = () => row.classList.remove('is-hl');
+    card.addEventListener('pointerenter', on);
+    card.addEventListener('pointerleave', off);
+    card.addEventListener('focus', on);
+    card.addEventListener('blur', off);
+  });
+  table.querySelectorAll('tr[data-article]').forEach(row => {
+    const cardsOf = () => section.querySelectorAll(`.sf-strip:not([hidden]) .sf-card[data-open-article="${CSS.escape(row.dataset.article)}"]`);
+    row.addEventListener('pointerenter', () => cardsOf().forEach(c => c.classList.add('is-hl')));
+    row.addEventListener('pointerleave', () => cardsOf().forEach(c => c.classList.remove('is-hl')));
   });
 })();

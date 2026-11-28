@@ -189,7 +189,8 @@
   // a competence panel of the tableau de synthèse (chips C1–C6) changes the section height: fit again
   // (presentation only: while browsing, the page must not jump under the visitor's eyes)
   document.querySelector('#synthese .synth-chips')?.addEventListener('click', () => {
-    if (presenting()) requestAnimationFrame(() => { fitSections(); rendered = ''; render(); });
+    // after the band has slid open or closed (style.css .sf-band, 320 ms)
+    if (presenting()) setTimeout(() => { fitSections(); rendered = ''; render(); }, 360);
   });
 
   // in-page links (menu, buttons) land exactly on the top of the section, under the header
@@ -365,10 +366,10 @@
     covers: (row.dataset.covers || '').split(' ').filter(Boolean),
   }));
   // competences = panels of the tableau de synthèse (a chip C1–C6 opens one)
-  const competences = [...document.querySelectorAll('#synthese .synth-focus[data-panel]')].map(panel => ({
+  const competences = [...document.querySelectorAll('#synthese .synth-focus[data-panel]:not([data-panel="0"])')].map(panel => ({
     n: panel.dataset.panel,
-    title: panel.querySelector('.synth-focus-head h3')?.textContent.trim() || '',
-    count: panel.querySelector('.synth-focus-count')?.textContent.trim() || '',
+    title: panel.querySelector('.sf-info h3')?.textContent.trim() || '',
+    count: (panel.querySelector('.sf-k')?.textContent || '').replace(/^C\d · /, '').trim(),
   }));
   const periods = [...new Set(realisations.map(r => r.period))];
   menu.innerHTML = `
@@ -419,7 +420,8 @@
     else if (article && typeof openArticleById === 'function') openArticleById(article.dataset.pmArticle);
     else if (comp) {
       const section = document.getElementById('synthese');
-      section?.querySelector(`.synth-chips [data-focus="${CSS.escape(comp.dataset.pmComp)}"]`)?.click();
+      const chip = section?.querySelector(`.synth-chips [data-focus="${CSS.escape(comp.dataset.pmComp)}"]`);
+      if (chip?.getAttribute('aria-pressed') !== 'true') chip?.click();
       const index = steps.indexOf(section);
       if (index >= 0) goTo(index);
     }

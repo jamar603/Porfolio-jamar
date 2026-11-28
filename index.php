@@ -679,49 +679,44 @@ $e5Extras[6][] = ['kind' => 'Identité pro', 'label' => 'Profil LinkedIn', 'href
       </button>
     </div>
 
-<?php foreach ($synthCompetences as $i => [$label, $skills, $short]): $n = $i + 1; ?>
-    <div class="synth-focus" data-panel="<?= $n ?>" hidden>
-      <div class="synth-focus-head">
-        <span class="synth-num">C<?= $n ?></span>
-        <h3><?= e($label) ?></h3>
-        <span class="synth-focus-count"><?= count($e5Done[$n]) ?> réalisation<?= count($e5Done[$n]) > 1 ? 's' : '' ?></span>
+<?php
+// competence panels, closed by default: a click on C1–C6 opens the panel of that competence (pictures of its
+// réalisations) in the side column of the table (synthese.js moves them there): the table never moves
+$synthStrips = [];
+foreach ($synthCompetences as $i => [$label, $skills, $short]) {
+  $synthStrips[] = [$i + 1, 'C' . ($i + 1) . ' · ' . count($e5Done[$i + 1]) . ' réalisation' . (count($e5Done[$i + 1]) > 1 ? 's' : ''), $label, $e5Descriptions[$i + 1], $e5Done[$i + 1]];
+}
+?>
+    <div class="sf-band" id="synthBand">
+      <div class="sf-band-inner">
+<?php foreach ($synthStrips as [$n, $kicker, $heading, $text, $items]): ?>
+    <div class="synth-focus sf-strip" data-panel="<?= $n ?>" hidden>
+      <button type="button" class="sf-close" data-focus-close aria-label="Fermer : revenir à la vue d’ensemble" title="Fermer (0)">×</button>
+      <div class="sf-info">
+        <p class="sf-k"><?= e($kicker) ?></p>
+        <h3><?= e($heading) ?></h3>
+        <p class="sf-desc"><?= e($text) ?></p>
+<?php if ($n && $e5Extras[$n]): ?>
+        <p class="sf-extras"><span>Preuves :</span><?php foreach ($e5Extras[$n] as $extra): ?> <a href="<?= e($extra['href']) ?>" target="_blank" rel="noopener<?= !empty($extra['external']) ? ' noreferrer' : '' ?>"<?= isset($extra['cert']) ? ' data-open-cert="' . $extra['cert'] . '"' : '' ?><?= isset($extra['veille']) ? ' data-veille="' . e($extra['veille']) . '"' : '' ?>><?= e($extra['label']) ?></a><?php endforeach; ?></p>
+<?php endif; ?>
       </div>
-      <p class="sf-desc"><?= e($e5Descriptions[$n]) ?></p>
-      <div class="sf-grid">
-        <div class="e5-done">
-          <h4>Ce que j’ai fait</h4>
-          <ul>
-<?php foreach ($e5Done[$n] as $done): ?>
-            <li>
-              <a href="#articles" data-open-article="<?= e($done['article']) ?>"><strong><?= e($done['title']) ?></strong><small><?= e($done['period']) ?></small><span class="e5-go" aria-hidden="true">→</span></a>
-<?php if ($done['proof'] !== ''): ?>
-              <p><?= e($done['proof']) ?></p>
-<?php endif; ?>
-            </li>
+      <div class="sf-rail">
+        <button type="button" class="sf-arrow sf-prev" data-rail="-1" aria-label="Réalisations précédentes">‹</button>
+        <ul class="sf-cards" aria-label="<?= e($n ? 'Réalisations de la compétence C' . $n : 'Toutes les réalisations') ?>">
+<?php foreach ($items as $item): $cover = $articleById[$item['article']]['cover'] ?? ''; ?>
+          <li><a class="sf-card" href="#articles" data-open-article="<?= e($item['article']) ?>"<?= $item['proof'] !== '' ? ' title="' . e($item['proof']) . '"' : '' ?>>
+            <span class="sf-thumb"><?php if ($cover): ?><img src="<?= e($cover) ?>" alt="" loading="lazy" decoding="async" width="320" height="180"><?php endif; ?></span>
+            <span class="sf-card-t"><?= e($item['title']) ?></span>
+            <small><?= e($item['period']) ?></small>
+          </a></li>
 <?php endforeach; ?>
-          </ul>
-        </div>
-        <div class="sf-side">
-          <details class="e5-skills-wrap">
-            <summary>Savoir-faire du référentiel (<?= count($skills) ?>)</summary>
-            <ul class="sf-skills">
-<?php foreach ($skills as $skill): ?>
-              <li><?= e($skill) ?></li>
-<?php endforeach; ?>
-            </ul>
-          </details>
-<?php if ($e5Extras[$n]): ?>
-          <h4>Preuves complémentaires</h4>
-          <ul class="e5-extras">
-<?php foreach ($e5Extras[$n] as $extra): ?>
-            <li><a href="<?= e($extra['href']) ?>" target="_blank" rel="noopener<?= !empty($extra['external']) ? ' noreferrer' : '' ?>"<?= isset($extra['cert']) ? ' data-open-cert="' . $extra['cert'] . '"' : '' ?><?= isset($extra['veille']) ? ' data-veille="' . e($extra['veille']) . '"' : '' ?>><small><?= e($extra['kind']) ?></small><?= e($extra['label']) ?></a></li>
-<?php endforeach; ?>
-          </ul>
-<?php endif; ?>
-        </div>
+        </ul>
+        <button type="button" class="sf-arrow sf-next" data-rail="1" aria-label="Réalisations suivantes">›</button>
       </div>
     </div>
 <?php endforeach; ?>
+      </div>
+    </div>
 
 <?php
 // preview data for the table "loupe" (synthese.js): title, summary, cover and date of each article
@@ -777,7 +772,7 @@ foreach ($articlesJson as $item) {
       </table>
     </div>
 
-    <p class="synth-hint">Cliquez sur une compétence (C1 à C6) pour voir ce que j’ai fait et mes preuves.</p>
+    <p class="synth-hint">Cliquez sur une compétence (C1 à C6) : ses réalisations s’affichent avec leurs captures au-dessus du tableau.</p>
     <div class="synth-actions">
       <a class="btn-outline" href="tableau-synthese-bts-sio.pdf" target="_blank" rel="noopener">Tableau officiel · PDF</a>
     </div>

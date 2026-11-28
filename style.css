@@ -3186,31 +3186,54 @@ nav .container{ max-width:1520px; }
   .fiche-item{ padding:14px; }
 }
 
-/* ---------- compétences du bloc 1: panels of the tableau de synthèse (chips C1–C6, synthese.js) ---------- */
-#synthese .synth-focus .sf-desc{ margin:2px 0 14px; max-width:80ch; font-size:15px; line-height:1.55; color:var(--ink-soft); }
-#synthese .synth-focus .sf-grid{ display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:20px; }
-#synthese .synth-focus h4{ margin-bottom:8px; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
-#synthese .synth-focus .e5-done ul{ display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:8px; font-size:inherit; color:inherit; }
-#synthese .synth-focus .e5-extras{ display:grid; grid-template-columns:1fr; gap:6px; font-size:inherit; color:inherit; }
-#synthese .synth-focus .e5-done li,#synthese .synth-focus .e5-extras li{ padding-left:0; }
-#synthese .synth-focus .e5-done li::before,#synthese .synth-focus .e5-extras li::before{ content:none; }
-#synthese .synth-focus .sf-skills{ grid-template-columns:1fr; margin-top:8px; }
-#synthese .synth-focus .e5-skills-wrap{ margin-bottom:14px; }
-.e5-done li{ padding:10px 14px !important; border:1px solid var(--border); border-radius:10px; background:rgba(var(--bg-rgb),.5); }
-.e5-done a{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; color:var(--ink); }
-.e5-done a strong{ font-size:15px; }
-.e5-done a small{ font-size:12.5px; color:var(--dim); }
-.e5-go{ margin-left:auto; color:var(--indigo); transition:translate 160ms var(--ease-out); }
-.e5-done a:hover strong,.e5-done a:focus-visible strong{ color:var(--indigo); }
-.e5-done a:hover .e5-go{ translate:3px 0; }
-.e5-done p{ margin-top:4px; font-size:14px; line-height:1.55; color:var(--ink-soft); }
-.e5-extras a{ display:flex; flex-direction:column; gap:1px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; color:var(--ink); font-size:14px; line-height:1.4; transition:border-color 160ms var(--ease-out); }
-.e5-extras a small{ font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--amber); }
-.e5-extras a:hover,.e5-extras a:focus-visible{ border-color:var(--indigo); }
-@media (max-width:860px){
-  #synthese .synth-focus .sf-grid{ grid-template-columns:1fr; gap:14px; }
-  #synthese .synth-focus .e5-done ul{ grid-template-columns:1fr; }
+/* ---------- tableau de synthèse: competence panel in the side column (index.php .sf-strip, synthese.js) ----------
+   closed by default (the column shows the row preview); a click on C1–C6 opens the panel of that competence
+   in the same column, beside the table (under it on narrow screens): the table never moves.
+   On a wide screen the panel is never taller than the table (--table-h), its list scrolls inside. */
+.synth-side{ display:grid; gap:12px; min-width:0; align-content:start; }
+#synthese:not(.has-band) .sf-band{ display:none; }
+#synthese.has-band .synth-side .synth-loupe{ display:none; }
+#synthese .sf-strip{ position:relative; display:flex; flex-direction:column; gap:12px; margin:0; padding:16px; overflow:hidden; animation:sf-in 260ms var(--ease-out) both; }
+#synthese .sf-strip[hidden]{ display:none; }
+@keyframes sf-in{ from{ opacity:0; transform:translateX(10px); } to{ opacity:1; transform:none; } }
+.sf-info{ display:flex; flex-direction:column; min-width:0; padding-right:34px; }
+.sf-k{ font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:700; letter-spacing:.06em; color:var(--amber); }
+.sf-info h3{ margin:4px 0 6px; font-size:18px; line-height:1.25; }
+.sf-desc{ font-size:14px; line-height:1.45; color:var(--ink-soft); }
+.sf-extras{ margin-top:8px; font-size:12.5px; line-height:1.5; color:var(--dim); }
+.sf-extras span{ font-weight:600; }
+.sf-extras a{ color:var(--indigo); }
+.sf-extras a + a::before{ content:'· '; color:var(--dim); }
+.sf-extras a:hover,.sf-extras a:focus-visible{ color:var(--ink); text-decoration:underline; }
+.sf-rail{ position:relative; min-height:0; }
+.sf-arrow{ display:none; }
+#synthese .sf-strip ul.sf-cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:8px; margin:0; padding:2px; list-style:none; font-size:inherit; color:inherit; }
+#synthese .sf-strip ul.sf-cards li{ position:static; padding-left:0; line-height:normal; }
+#synthese .sf-strip ul.sf-cards li::before{ content:none; }
+/* one réalisation: picture on the left, title and period on the right */
+.sf-card{ display:grid; grid-template-columns:96px minmax(0,1fr); grid-template-rows:auto 1fr; column-gap:12px; align-items:start; padding:6px; border:1px solid var(--border); border-radius:10px; background:rgba(var(--bg-rgb),.6); color:var(--ink); transition:border-color 160ms var(--ease-out),background-color 160ms var(--ease-out); }
+.sf-thumb{ grid-row:1 / 3; display:block; width:96px; aspect-ratio:16/10; overflow:hidden; border-radius:6px; background:var(--panel); }
+.sf-thumb img{ display:block; width:100%; height:100%; object-fit:cover; transition:transform 300ms var(--ease-out); }
+.sf-card-t{ padding-top:2px; font-size:14px; font-weight:600; line-height:1.3; }
+.sf-card small{ font-size:12px; color:var(--dim); }
+.sf-card:hover,.sf-card:focus-visible,.sf-card.is-hl{ border-color:var(--indigo); background:rgba(96,165,250,.08); }
+.sf-card:hover .sf-thumb img,.sf-card.is-hl .sf-thumb img{ transform:scale(1.06); }
+.sf-card:focus-visible{ outline:2px solid var(--indigo); outline-offset:2px; }
+#synthese .sf-close{ position:absolute; z-index:2; top:10px; right:10px; display:grid; place-items:center; width:32px; height:32px; border:1px solid var(--border); border-radius:999px; background:rgba(var(--bg-rgb),.92); color:var(--ink); font:inherit; font-size:18px; line-height:1; cursor:pointer; transition:border-color 160ms ease,color 160ms ease; }
+#synthese .sf-close:hover,#synthese .sf-close:focus-visible{ border-color:var(--amber); color:var(--amber); }
+#synthese .synth-table tbody tr.is-hl th a{ color:var(--indigo); }
+#synthese .synth-table tbody tr.is-hl th,#synthese .synth-table tbody tr.is-hl td{ background:rgba(96,165,250,.1); }
+@media (min-width:1200px){
+  .synth-layout{ grid-template-columns:minmax(0,1fr) 340px; }
+  .synth-layout .synth-side{ position:sticky; top:96px; }
+  .synth-layout .synth-loupe{ position:static; }
+  /* beside the table: as tall as the table at most, the list of réalisations scrolls inside */
+  #synthese .synth-side .sf-strip{ max-height:min(calc(100vh - 130px), var(--table-h, 100vh)); }
+  #synthese .synth-side .sf-rail{ flex:1; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  #synthese .synth-side .sf-strip ul.sf-cards{ grid-template-columns:1fr; }
 }
+@media (min-width:1700px){ .synth-layout{ grid-template-columns:minmax(0,1fr) 400px; } .sf-card{ grid-template-columns:120px minmax(0,1fr); } .sf-thumb{ width:120px; } }
+@media (prefers-reduced-motion:reduce){ #synthese .sf-strip{ animation:none; } .sf-thumb img,.sf-card{ transition:none; } }
 
 /* ---------- presentation mode: progress, parts, quick access ---------- */
 .present-progress{ position:fixed; z-index:101; top:0; left:0; right:0; height:4px; background:rgba(var(--hi-rgb),.08); pointer-events:none; }
@@ -3257,30 +3280,5 @@ nav .container{ max-width:1520px; }
 .pm-keys{ margin-top:16px; font-size:13px; line-height:2; color:var(--dim); }
 .pm-keys kbd{ display:inline-block; min-width:24px; margin:0 2px; padding:0 6px; border:1px solid var(--border); border-radius:5px; background:var(--panel); color:var(--ink); font:inherit; font-size:12px; text-align:center; }
 @media (max-width:960px){ .pm-grid{ grid-template-columns:1fr; } }
-/* ---------- tableau de synthèse: competence panel in the side column (synthese.js .synth-side) ---------- */
-.synth-side{ display:grid; gap:12px; min-width:0; }
-#synthese.has-comp-focus .synth-side .synth-loupe{ display:none; }
-.synth-side .synth-focus{ margin:0; padding:16px 16px 18px; }
-.synth-side .synth-focus-head{ position:relative; padding-right:40px; }
-.sf-close{ position:absolute; top:-6px; right:-4px; display:grid; place-items:center; width:34px; height:34px; border:1px solid var(--border); border-radius:999px; background:var(--panel); color:var(--ink); font:inherit; font-size:18px; line-height:1; cursor:pointer; transition:border-color 160ms var(--ease-out),color 160ms var(--ease-out); }
-.sf-close:hover,.sf-close:focus-visible{ border-color:var(--amber); color:var(--amber); }
-#synthese .synth-table tbody tr.is-hl th a{ color:var(--indigo); }
-#synthese .synth-table tbody tr.is-hl th,#synthese .synth-table tbody tr.is-hl td{ background:rgba(96,165,250,.1); }
-@media (min-width:1200px){
-  .synth-layout{ grid-template-columns:minmax(0,1fr) 340px; }
-  .synth-layout .synth-side{ position:sticky; top:96px; }
-  .synth-layout .synth-loupe{ position:static; }
-  /* beside the table: one column, scrolls inside itself when the list is long */
-  .synth-side .synth-focus{ max-height:min(calc(100vh - 130px), var(--table-h, 100vh)); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
-  .synth-side .synth-focus-head h3{ font-size:16.5px; line-height:1.3; }
-  .synth-side .synth-focus-count{ margin-left:0; flex-basis:100%; }
-  #synthese .synth-side .synth-focus .sf-desc{ font-size:14px; margin-bottom:12px; }
-  #synthese .synth-side .synth-focus .sf-grid{ grid-template-columns:1fr; gap:14px; }
-  #synthese .synth-side .synth-focus .e5-done ul{ grid-template-columns:1fr; gap:6px; }
-  .synth-side .e5-done li{ padding:8px 12px !important; }
-  .synth-side .e5-done a strong{ font-size:14px; }
-  .synth-side .e5-done p{ font-size:13px; }
-}
-@media (min-width:1700px){ .synth-layout{ grid-template-columns:minmax(0,1fr) 400px; } }
 /* the table stays where it is when a competence panel opens under it (narrower screens) */
 .fit-sections body > section#synthese{ justify-content:flex-start; }
