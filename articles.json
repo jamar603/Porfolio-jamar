@@ -9,6 +9,7 @@
     "cover": "images/articles/portfolio-wordpress/cover.webp",
     "coverAlt": "Aperçu du portfolio WordPress",
     "tags": ["WordPress", "CMS", "UX"],
+    "fiche": {"besoin": "Disposer d’un portfolio en ligne qui regroupe les missions de la formation (TP, projets, ateliers et stages) pour les épreuves du BTS SIO.", "travail": ["Création des pages, du menu et de la navigation.", "Création des catégories des articles : missions, ateliers professionnels, travaux pratiques et stages.", "Publication de mes expériences, compétences et projets."], "fonctionnalites": ["Pages et menu de navigation", "Articles classés par catégories et étiquettes", "Page « Compétence » avec un lien vers chaque mission"], "solutions": ["Catégories et étiquettes WordPress pour organiser les articles.", "Page dédiée aux compétences du bloc 1, reliée à chaque mission."]},
     "sections": [
       {"heading": "Contexte et besoin", "paragraphs": ["Atelier professionnel de première année. Il fallait un portfolio en ligne qui regroupe les missions de la formation (TP, projets, ateliers et stages) pour les épreuves du BTS SIO."], "list": ["Présenter mes compétences, mes expériences et mes projets.", "Organiser le contenu avec des pages, des catégories et des étiquettes."], "photos": [0]},
       {"heading": "Environnement technique", "paragraphs": [], "list": ["WordPress (CMS)", "Pages, menus, catégories et étiquettes", "Thème et mise en page WordPress"]},
@@ -34,6 +35,7 @@
     "cover": "images/articles/mediateq-csharp/cover.webp",
     "coverAlt": "Capture du projet C# Mediateq",
     "tags": ["C#", "Windows Forms", "MySQL", "POO", "Sécurité"],
+    "fiche": {"besoin": "Sécuriser l’accès à une application existante et lui ajouter un module de gestion des abonnés.", "travail": ["Authentification des employés (FrmLogin) et gestion de la session.", "Module de gestion des abonnés : ajout, modification et suppression.", "Contrôles de saisie et règles métier.", "Rédaction de la documentation technique."], "fonctionnalites": ["Connexion des employés avec mot de passe haché", "Onglets affichés selon le rôle (IsAdmin)", "CRUD des abonnés", "Contrôle des champs : âge minimum de 18 ans, email et téléphone", "Dates d’abonnement (un an) fixées automatiquement"], "solutions": ["Hachage des mots de passe avec BCrypt : jamais de mot de passe en clair.", "Requêtes paramétrées dans DAOAbonne contre l’injection SQL.", "Classe Session et propriété IsAdmin : la gestion des abonnés est réservée au service administratif.", "Expressions régulières pour valider l’email et le téléphone."]},
     "sections": [
       {"heading": "Contexte et besoin", "paragraphs": ["Mediateq est une application Windows Forms en C# utilisée par le personnel d’une médiathèque pour gérer livres, DVD, revues, exemplaires et abonnés. Atelier professionnel de première année, sur une application existante."], "list": ["Sécuriser l’accès : chaque employé s’identifie, les mots de passe ne sont jamais en clair.", "Créer un module de gestion des abonnés (CRUD) avec des règles métier."], "photos": [0]},
       {"heading": "Environnement technique", "paragraphs": [], "list": ["C# et Windows Forms (.NET Framework 4.7.2)", "MySQL", "BCrypt pour le hachage des mots de passe", "Architecture en couches : classes métier et DAO"]},
@@ -68,6 +70,7 @@
     "cover": "images/articles/kadviser-themes/cover.webp",
     "coverAlt": "Aperçu de la mission Kadviser web",
     "tags": ["HTML", "CSS", "JavaScript", "localStorage"],
+    "fiche": {"besoin": "La version web de Kadviser doit offrir la même expérience que les versions desktop et mobile, avec des couleurs d’interface personnalisables.", "travail": ["Analyse de l’existant.", "Interface : liste des thèmes et panneau du thème personnalisé.", "Logique JavaScript qui applique les thèmes.", "Sauvegarde des choix dans localStorage.", "Tests en local avant la mise en production."], "fonctionnalites": ["Cinq thèmes prédéfinis : Karamel, Grey, sombre, Blue, Plastik", "Thème personnalisé : fond, texte et bordures", "Couleur de texte contrastée calculée automatiquement", "Choix restauré au chargement de la page"], "solutions": ["Variables CSS (:root) : toute l’apparence change en une fois.", "Table de correspondance entre la liste et les objets de thème.", "localStorage pour garder le choix de l’utilisateur.", "MutationObserver pour appliquer le thème aux éléments ajoutés ensuite."]},
     "sections": [
       {"heading": "Contexte et besoin", "paragraphs": ["Stage de deuxième année. Kadviser génère une version web de ses applications à partir des modèles 3D. Cette version doit offrir la même expérience que les versions desktop et mobile."], "list": ["Changer en temps réel les couleurs de l’interface avec une liste de thèmes.", "Proposer un thème personnalisé et garder les choix de l’utilisateur."], "photos": [0, 1, 2]},
       {"heading": "Environnement technique", "paragraphs": [], "list": ["HTML, CSS (variables :root)", "JavaScript : événements, localStorage, MutationObserver", "Tests en local avant la mise en production"]},
@@ -105,6 +108,7 @@
     "cover": "images/articles/kadviser-model3d/cover.webp",
     "coverAlt": "Aperçu de la mission Kadviser de modélisation 3D",
     "tags": ["GDL", "Modélisation 3D", "Kadviser"],
+    "fiche": {"besoin": "Modéliser une tête de chargeur iPhone en 3D avec le langage GDL, puis l’intégrer dans Kadviser.", "travail": ["Construction du modèle avec des formes simples aux dimensions précises.", "Assemblage des parties avec des opérations booléennes.", "Placement et orientation du modèle avec des translations et des rotations."], "fonctionnalites": ["Modèle 3D de la tête de chargeur", "Formulaire pour modifier les dimensions avant de générer le modèle"], "solutions": ["Opérations booléennes pour assembler les parties et creuser les trous.", "Translations et rotations pour placer et orienter le modèle."]},
     "sections": [
       {"heading": "Contexte et besoin", "paragraphs": ["Stage de deuxième année dans le service Kadviser, avec l’équipe technique. L’entreprise modélise des objets en 3D avec le langage GDL pour les afficher dans ses applications."], "list": ["Modéliser une tête de chargeur iPhone en 3D et l’intégrer dans Kadviser."]},
       {"heading": "Environnement technique", "paragraphs": [], "list": ["Langage GDL", "Atelier de développement Kadviser", "Modules CDL, GDL, RDL, ODL et PRG_GDL (géométrie 2D et 3D)"]},
@@ -129,6 +133,7 @@
     "cover": "images/articles/ap2-php-sql/cover.gif",
     "coverAlt": "Aperçu du projet PHP et SQL",
     "tags": ["PHP", "SQL", "MVC", "PDO", "GitHub"],
+    "fiche": {"besoin": "Moderniser le back-office de la compagnie Océane : restructurer le site en MVC sans perdre de fonctionnalité.", "fonctionnalites": ["Authentification et rôles : visiteur, gestionnaire, administrateur", "CRUD des liaisons avec un message de succès ou d’erreur", "Fonctionnalités réparties dans l’équipe : filtres, contrôles, rôles, AJAX, import Excel"], "solutions": ["Architecture MVC : modèle, vues et contrôleurs.", "Requêtes préparées PDO avec bindParam.", "Suppression d’une liaison : ses traversées sont supprimées d’abord.", "Contrôles côté client et côté serveur."]},
     "sections": [
       {"heading": "Contexte et besoin", "paragraphs": ["La compagnie Océane veut moderniser le back-office de son application web (bateaux, ports, liaisons, affectations). Projet d’équipe : restructurer le site en MVC sans perdre de fonctionnalité."], "list": ["Back-office sécurisé avec authentification et rôles (visiteur, gestionnaire, administrateur).", "CRUD sécurisé avec PDO et contrôles côté client et serveur."], "photos": [7, 8]},
       {"heading": "Environnement technique", "paragraphs": [], "list": ["PHP, architecture MVC", "MySQL avec PDO (requêtes préparées)", "GitHub : tickets et suivi", "Travail en sprints"]},
@@ -158,6 +163,7 @@
     "cover": "images/articles/ap-csharp-slam/cover.webp",
     "coverAlt": "Aperçu du projet C# SLAM",
     "tags": ["C#", "POO", "Windows Forms", ".NET"],
+    "fiche": {"besoin": "La Compagnie Océane a besoin d’une application pour gérer ses bateaux, ses ports, ses traversées et sa billetterie.", "travail": ["Développement de l’application en huit sprints, avec une fonctionnalité livrée à chaque étape."], "fonctionnalites": ["Affichage des bateaux et modification de leur date de visite", "Ports et traversées : création, filtre par port et par date", "Saisie et contrôle des billets, billets par traversée", "Statistiques de vente"], "solutions": ["Un onglet TabControl par fonctionnalité.", "Données en mémoire dans des collections List.", "Programmation orientée objet et événementielle à partir des classes métier fournies."]},
     "sections": [
       {"heading": "Contexte et besoin", "paragraphs": ["Application Windows Forms en C# pour la Compagnie Océane, qui gère des traversées maritimes. Les classes métier sont fournies, les données restent en mémoire."], "list": ["Gérer bateaux, ports, traversées et billetterie.", "Pratiquer la POO et la programmation événementielle."], "photos": [0, 1, 2]},
       {"heading": "Environnement technique", "paragraphs": [], "list": ["C# et Windows Forms (.NET)", "TabControl : un onglet par fonctionnalité", "Collections en mémoire (List)"]},
@@ -188,6 +194,7 @@
     "cover": "images/articles/laravel-stage/cover.webp",
     "coverAlt": "Aperçu de la mission de stage sur les conventions",
     "tags": ["Laravel", "PHP", "Sécurité", "Kanban"],
+    "fiche": {"besoin": "Un établissement d’enseignement a besoin d’une application web pour gérer ses conventions de stage, avec un accès pour les étudiants, les enseignants et l’administration.", "travail": ["Installation et configuration du projet : dépendances, .env, migrations et seeders.", "Contrôle des droits par rôle avec RoleMiddleware.", "Validation des données côté serveur et enregistrement avec Eloquent.", "Suivi des tâches dans un tableau Kanban GitHub.", "Tests de l’application, de ses accès et de ses rôles."], "fonctionnalites": ["Création, suivi et validation des conventions", "Accès selon le rôle : étudiant, enseignant, administration", "Redirection vers la connexion ou page « Accès refusé »", "Validation des dates et de l’email"], "solutions": ["RoleMiddleware vérifie la connexion et le rôle.", "Règles de validation Laravel (before:today, after_or_equal, email).", "Eloquent et requêtes préparées contre l’injection SQL."]},
     "sections": [
       {"heading": "Contexte et besoin", "paragraphs": ["Stage de première année. Un établissement d’enseignement a besoin d’une application web pour gérer ses conventions de stage. Étudiants, enseignants et administration ont chacun leur accès."], "list": ["Créer, suivre et valider les conventions.", "Garantir la sécurité, la traçabilité et la confidentialité des données."], "photos": [0, 1]},
       {"heading": "Environnement technique", "paragraphs": [], "list": ["Laravel 12, PHP, Eloquent", "Composer, npm, migrations et seeders", "GitHub : tableau Kanban"]},
@@ -215,6 +222,7 @@
     "cover": "images/articles/react-native-stage/cover.webp",
     "coverAlt": "Aperçu de l’application mobile du stage",
     "tags": ["React Native", "Expo", "API REST"],
+    "fiche": {"besoin": "Une application mobile doit consulter et gérer les données d’une API externe : bateaux, ports et utilisateurs.", "travail": ["Développement par étapes : liste, détail, puis formulaire.", "Chargement des données depuis l’API, avec gestion du chargement et des erreurs réseau.", "Mise en service avec Expo."], "fonctionnalites": ["Liste des bateaux (FlatList)", "Écran de détail d’un bateau (React Navigation)", "Formulaire d’ajout d’un bateau", "États de chargement et erreurs réseau"], "solutions": ["fetch et useEffect pour appeler l’API REST.", "React Navigation pour passer de la liste au détail.", "Expo Go ou un émulateur pour tester sur téléphone."]},
     "sections": [
       {"heading": "Contexte et besoin", "paragraphs": ["Stage de première année. Application mobile qui consulte et gère des données d’une API externe : bateaux, ports et utilisateurs."], "list": ["Afficher la liste des bateaux et leur détail.", "Ajouter un bateau avec un formulaire."]},
       {"heading": "Environnement technique", "paragraphs": [], "list": ["React Native et Expo (Android et iOS)", "API REST (fetch, useEffect)", "React Navigation, FlatList, Image, TouchableOpacity", "Node.js, npm, Expo Go"]},
@@ -237,6 +245,7 @@
     "cover": "images/articles/m2l-infrastructure/cover.gif",
     "coverAlt": "Aperçu du réseau et du serveur LAMP M2L",
     "tags": ["Debian", "Réseau", "LAMP", "VirtualBox", "DHCP"],
+    "fiche": {"besoin": "Mettre en place une infrastructure réseau et serveur, puis y déployer MRBS, une application de réservation de salles.", "travail": ["Configuration du routeur : IP statique, nom du système, serveur DHCP.", "Installation du serveur LAMP sous Debian 12.", "Déploiement et tests de MRBS.", "Migration de l’application et de sa base vers une machine en DMZ."], "fonctionnalites": ["Accès à Internet et DHCP pour le réseau interne", "Portail MRBS accessible via 10.54.9.2/mrbs", "Utilisateur de base de données mrbs_user et ses privilèges"], "solutions": ["isc-dhcp-server pour l’adressage automatique.", "PuTTY (SSH) et WinSCP pour administrer le serveur à distance.", "Vérification des services : systemctl status apache2, php -v.", "Migration vers la machine TRIG-M2L-PC-ADMIN, en DMZ."]},
     "sections": [
       {"heading": "Contexte et besoin", "paragraphs": ["Projet M2L : mettre en place une infrastructure réseau et serveur, puis y déployer MRBS, une application de réservation de salles."], "list": ["Routeur virtuel avec Internet et DHCP.", "Serveur LAMP, déploiement de MRBS, puis migration vers une machine sécurisée."]},
       {"heading": "Environnement technique", "paragraphs": [], "list": ["VirtualBox : réseau NAT et réseau interne", "Debian 12, isc-dhcp-server", "Apache2, PHP, MariaDB, phpMyAdmin", "PuTTY (SSH) et WinSCP"]},
@@ -255,6 +264,7 @@
     "cover": "images/articles/electronitech-web/cover.webp",
     "coverAlt": "Aperçu du site Electronitech en HTML et CSS",
     "tags": ["HTML", "CSS", "Responsive"],
+    "fiche": {"besoin": "Electronitech veut moderniser son image : son site doit devenir un catalogue complet, adapté aux ordinateurs et aux smartphones.", "travail": ["Participation à la présence en ligne de l’entreprise avec un site vitrine responsive.", "Tests du site sur plusieurs supports avant la mise en ligne."], "fonctionnalites": ["Pages Accueil, Produits, Marques, Promotions et Contact", "Filtres de recherche", "Formulaire de contact", "Page de connexion qui protège certaines pages", "Affichage de données SQL en tableau"], "solutions": ["CSS responsive : un même site pour l’ordinateur et le smartphone.", "Page de connexion pour protéger certaines pages."]},
     "sections": [
       {"heading": "Contexte et besoin", "paragraphs": ["Electronitech veut moderniser son image. Son site WordPress doit devenir un catalogue complet : produits, marques et promotions, adapté aux ordinateurs et aux smartphones."], "list": ["Présenter clairement produits, marques et promotions.", "Ajouter des filtres de recherche et un formulaire de contact."], "photos": [0]},
       {"heading": "Environnement technique", "paragraphs": [], "list": ["HTML et CSS (responsive)", "SQL : affichage des données en tableau", "Page de connexion pour protéger certaines pages"]},
@@ -278,6 +288,7 @@
     "cover": "images/articles/glpi-tickets/cover.webp",
     "coverAlt": "Aperçu de la gestion des tickets dans GLPI",
     "tags": ["GLPI", "Support IT", "Gestion des tickets", "ITIL"],
+    "fiche": {"besoin": "Un service support doit traiter les incidents et les demandes de façon rapide et traçable.", "travail": ["Paramétrage de GLPI : entités, utilisateurs, profils, groupes, catégories, notifications, SLA et droits.", "Création, priorisation et suivi des tickets.", "Tests avant le déploiement."], "fonctionnalites": ["Utilisateurs créés selon leur rôle : technicien, self-service, administrateur", "Priorité calculée selon l’urgence et l’impact", "Historique des actions et de la solution de chaque ticket"], "solutions": ["Urgence et impact : priorité haute résolue sous 4 h, priorité moyenne sous 24 h.", "SLA et notifications pour suivre les délais.", "Droits qui permettent à un technicien de reprendre le ticket d’un collègue."]},
     "sections": [
       {"heading": "Contexte et besoin", "paragraphs": ["Un service support doit traiter les incidents et les demandes de façon rapide et traçable. GLPI centralise les tickets ; un technicien peut reprendre le ticket d’un collègue selon ses droits."], "list": ["Créer des utilisateurs selon leur rôle.", "Créer, prioriser et suivre des tickets jusqu’à leur résolution."]},
       {"heading": "Environnement technique", "paragraphs": [], "list": ["GLPI (gestion des tickets)", "Profils : technicien, self-service, administrateur", "SLA, notifications, catégories de tickets"]},
@@ -302,6 +313,7 @@
     "cover": "images/articles/glpi-inventory/cover.webp",
     "coverAlt": "Aperçu de l’inventaire du parc dans GLPI",
     "tags": ["GLPI", "Linux", "Inventaire", "MariaDB"],
+    "fiche": {"besoin": "Une organisation doit connaître et suivre son parc informatique.", "travail": ["Installation de GLPI sous Debian, avec MariaDB.", "Inventaire manuel des ordinateurs, imprimantes et cartouches.", "Inventaire automatique avec l’agent GLPI.", "Organisation du parc : lieux, entités, dictionnaires et règles d’import."], "fonctionnalites": ["Inventaire du matériel et des logiciels", "Remontée automatique par l’agent GLPI (Windows et Linux)"], "solutions": ["Dictionnaires et règles d’import pour éviter les doublons.", "Agent GLPI pour automatiser l’inventaire."]},
     "sections": [
       {"heading": "Contexte et besoin", "paragraphs": ["Une organisation doit connaître et suivre son parc informatique. TP : installer GLPI puis inventorier le matériel et les logiciels."], "list": ["Installer et configurer GLPI.", "Inventorier le parc à la main et automatiquement, puis l’organiser."]},
       {"heading": "Environnement technique", "paragraphs": [], "list": ["Debian (VM VirtualBox, NAT avec DHCP)", "MariaDB, OpenSSH, resolvconf", "GLPI et agent GLPI (Windows et Linux)"]},
@@ -328,6 +340,7 @@
     "cover": "images/articles/cv-empreinte/cover.webp",
     "coverAlt": "Illustration du travail sur le CV et l’empreinte numérique",
     "tags": ["Canva", "CV", "LinkedIn"],
+    "fiche": {"besoin": "Construire une image professionnelle cohérente : un CV clair et un profil LinkedIn maîtrisé.", "travail": ["Construction de mon CV avec Canva.", "Mise en cohérence de mon profil LinkedIn avec mon CV."], "solutions": ["CV organisé en trois zones (A, B, C) proposées par le TP.", "Profil LinkedIn complet, cohérent avec le CV."]},
     "sections": [
       {"heading": "Contexte et besoin", "paragraphs": ["Travaux pratiques sur l’image professionnelle : le CV et le profil LinkedIn."], "list": ["Construire un CV clair et professionnel.", "Maîtriser mon empreinte numérique."]},
       {"heading": "Environnement technique", "paragraphs": [], "list": ["Canva", "LinkedIn"]},

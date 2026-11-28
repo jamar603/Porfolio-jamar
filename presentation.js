@@ -1,10 +1,25 @@
-// Presentation mode for the E5 oral: a section rail, a control bar with a 10-minute timer,
-// and keyboard / clicker navigation (PageDown, PageUp, arrows left and right, Home, End).
+// Presentation mode for the E5 oral: a section rail, a control bar with a 10-minute timer, a progress
+// bar, a quick-access panel (parts, réalisations, competences) and keyboard / clicker navigation
+// (PageDown, PageUp, arrows left and right, Home, End, P start, F full screen, S panel, T timer, Échap).
 (() => {
-  // only the sections used for the E5 oral, in page order; the others stay on the page when scrolling
-  const e5Sections = ['accueil', 'epreuve-e5', 'criteres-e5', 'profil', 'formation', 'experience', 'projets', 'synthese', 'articles', 'atouts', 'veille', 'conclusion'];
+  // the E5 phase 1 plan: parcours, expériences, tableau de synthèse, réalisations, développement professionnel;
+  // the sections follow the page order, the others (motivation, compétences techniques, contact) are skipped
+  const plan = [
+    { title: 'Introduction', ids: ['accueil', 'epreuve-e5'] },
+    { title: 'Mon parcours', ids: ['profil', 'formation'], numbered: true },
+    { title: 'Mes expériences professionnelles', ids: ['experience'], numbered: true },
+    { title: 'Mon tableau de synthèse', ids: ['synthese'], numbered: true },
+    { title: 'Mes réalisations', ids: ['projets', 'articles'], numbered: true },
+    { title: 'Mon développement professionnel', ids: ['atouts', 'veille'], numbered: true },
+    { title: 'Conclusion', ids: ['conclusion'] },
+  ];
+  let partNumber = 0;
+  plan.forEach(part => { if (part.numbered) part.number = ++partNumber; });
+  const e5Sections = plan.flatMap(part => part.ids);
   const steps = [...document.querySelectorAll('body > section[id]')].filter(s => e5Sections.includes(s.id));
   if (!steps.length) return;
+  const partOf = section => plan.find(part => part.ids.includes(section.id));
+  const partName = part => (part?.number ? `Partie ${part.number}/${partNumber} · ${part.title}` : part?.title || '');
   // presentation mode hides every other section (motivation, compétences, contact…) until it ends
   document.querySelectorAll('body > section').forEach(s => { if (!steps.includes(s)) s.classList.add('present-skip'); });
 
@@ -21,9 +36,13 @@
   rail.setAttribute('role', 'navigation');
   rail.setAttribute('aria-label', 'Sommaire des sections');
   const escapeHtml = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  rail.innerHTML = '<ol>' + steps.map((s, i) =>
-    `<li><a href="#${s.id}" data-step="${i}"><span class="present-rail-label">${escapeHtml(labelOf(s))}</span><span class="present-rail-dot" aria-hidden="true"></span></a></li>`
-  ).join('') + '</ol>';
+  // one group of dots per part of the plan; the first dot of a part is a little apart from the previous one
+  rail.innerHTML = '<ol>' + steps.map((s, i) => {
+    const part = partOf(s);
+    const first = i === 0 || partOf(steps[i - 1]) !== part;
+    const prefix = part?.number ? `${part.number}. ` : '';
+    return `<li${first && i ? ' class="present-rail-part"' : ''}><a href="#${s.id}" data-step="${i}"><span class="present-rail-label">${escapeHtml(prefix + labelOf(s))}</span><span class="present-rail-dot" aria-hidden="true"></span></a></li>`;
+  }).join('') + '</ol>';
   document.body.append(rail);
   const railLinks = [...rail.querySelectorAll('a')];
   rail.addEventListener('click', event => {
@@ -50,15 +69,36 @@
     <button type="button" class="pb-btn" data-act="prev" aria-label="Section précédente" aria-keyshortcuts="PageUp ArrowLeft">‹</button>
     <p class="pb-step" aria-live="polite"><span class="pb-count"></span><span class="pb-label"></span></p>
     <button type="button" class="pb-btn" data-act="next" aria-label="Section suivante" aria-keyshortcuts="PageDown ArrowRight">›</button>
-    <button type="button" class="pb-timer" data-act="timer" aria-label="Chronomètre de la phase 1, démarrer ou mettre en pause"><span class="pb-time">10:00</span><span class="pb-timer-hint">Phase 1</span></button>
+    <button type="button" class="pb-btn pb-small pb-menu-btn" data-act="menu" aria-label="Accès rapide : parties, réalisations, compétences" aria-keyshortcuts="S" aria-haspopup="dialog" title="Accès rapide (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <button type="button" class="pb-timer" data-act="timer" aria-label="Chronomètre de la phase 1, démarrer ou mettre en pause" aria-keyshortcuts="T"><span class="pb-time">10:00</span><span class="pb-timer-hint">Phase 1</span></button>
     <button type="button" class="pb-btn pb-small" data-act="reset" aria-label="Remettre le chronomètre à 10 minutes" title="Remettre à zéro">↺</button>
-    <button type="button" class="pb-btn pb-small" data-act="full" aria-label="Plein écran" aria-keyshortcuts="F" title="Plein écran (F)">⛶</button>
-    <button type="button" class="pb-btn pb-small pb-exit" data-act="exit" aria-label="Quitter le mode présentation" title="Quitter (Échap)">×</button>`;
+    <button type="button" class="pb-btn pb-small" data-act="full" aria-label="Plein écran" aria-pressed="false" aria-keyshortcuts="F" title="Plein écran (F)">⛶</button>
+    <button type="button" class="pb-btn pb-small pb-exit" data-act="exit" aria-label="Quitter le mode présentation" aria-keyshortcuts="Escape" title="Quitter (Échap)">×</button>
+    <span class="pb-progress" aria-hidden="true"><span></span></span>`;
   document.body.append(bar);
   const countEl = bar.querySelector('.pb-count');
   const labelEl = bar.querySelector('.pb-label');
   const timerBtn = bar.querySelector('.pb-timer');
   const timeEl = bar.querySelector('.pb-time');
+  const fullBtn = bar.querySelector('[data-act="full"]');
+
+  // progress of the presentation: a line on top of the screen, one segment per part of the plan
+  const progress = document.createElement('div');
+  progress.className = 'present-progress';
+  progress.setAttribute('role', 'progressbar');
+  progress.setAttribute('aria-label', 'Progression de la présentation');
+  progress.setAttribute('aria-valuemin', '1');
+  progress.setAttribute('aria-valuemax', String(steps.length));
+  progress.hidden = true;
+  progress.innerHTML = '<span class="present-progress-fill"></span>' + plan
+    .filter(part => steps.some(s => part.ids.includes(s.id)))
+    .map(part => {
+      const first = steps.findIndex(s => part.ids.includes(s.id));
+      return first > 0 ? `<i style="left:${(first / steps.length) * 100}%"></i>` : '';
+    }).join('');
+  document.body.append(progress);
+  const progressFill = progress.querySelector('.present-progress-fill');
+  const barFill = bar.querySelector('.pb-progress span');
 
   // Every section is scaled (CSS zoom) to fit the screen under the header: on a computer while browsing
   // (so a section reached from the menu is seen whole) and always in presentation mode (above the
@@ -146,6 +186,11 @@
     if (on) pages = steps.map(s => Math.max(1, Math.ceil((s.getBoundingClientRect().height - 8) / room)));
   };
   desktop.addEventListener('change', () => { fitSections(); render(); });
+  // a competence panel of the tableau de synthèse (chips C1–C6) changes the section height: fit again
+  // (presentation only: while browsing, the page must not jump under the visitor's eyes)
+  document.querySelector('#synthese .synth-chips')?.addEventListener('click', () => {
+    if (presenting()) requestAnimationFrame(() => { fitSections(); rendered = ''; render(); });
+  });
 
   // in-page links (menu, buttons) land exactly on the top of the section, under the header
   document.addEventListener('click', event => {
@@ -200,8 +245,15 @@
       if (i === current) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     });
-    countEl.textContent = `${current + 1} / ${steps.length}`;
+    const part = partOf(steps[current]);
+    countEl.textContent = `${current + 1} / ${steps.length}${part ? ` · ${partName(part)}` : ''}`;
     labelEl.textContent = labelOf(steps[current]) + (pages[current] > 1 ? ` · ${currentPage + 1}/${pages[current]}` : '');
+    // progress: finished steps plus the share of the pages already shown in the current one
+    const done = (current + (currentPage + 1) / pages[current]) / steps.length;
+    progressFill.style.transform = `scaleX(${done.toFixed(4)})`;
+    barFill.style.transform = `scaleX(${done.toFixed(4)})`;
+    progress.setAttribute('aria-valuenow', String(current + 1));
+    progress.setAttribute('aria-valuetext', `Diapositive ${current + 1} sur ${steps.length} : ${labelOf(steps[current])}${part ? `, ${partName(part)}` : ''}`);
   };
   let ticking = false;
   window.addEventListener('scroll', () => {
@@ -265,11 +317,20 @@
   };
 
   const presenting = () => document.documentElement.classList.contains('is-presenting');
+  // full screen on start (a click or a key press allows it); Échap leaves the full screen first
+  // (the browser handles that key itself), a second Échap leaves the presentation
+  const enterFullscreen = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  };
   const setPresenting = on => {
+    if (on === presenting()) return;
     const keep = steps[current];
     document.documentElement.classList.toggle('is-presenting', on);
     bar.hidden = !on;
+    progress.hidden = !on;
     launcher.hidden = on;
+    rendered = '';
+    if (on) enterFullscreen();
     fitSections();
     if (on) {
       goTo(steps.indexOf(keep));
@@ -277,14 +338,92 @@
       bar.querySelector('[data-act="next"]').focus({ preventScroll: true });
     } else {
       resetTimer();
+      if (menu.open) menu.close();
       if (document.fullscreenElement) document.exitFullscreen?.();
       launcher.focus({ preventScroll: true });
     }
   };
   const toggleFullscreen = () => {
     if (document.fullscreenElement) document.exitFullscreen?.();
-    else document.documentElement.requestFullscreen?.().catch(() => {});
+    else enterFullscreen();
   };
+  document.addEventListener('fullscreenchange', () => {
+    const on = Boolean(document.fullscreenElement);
+    fullBtn.setAttribute('aria-pressed', String(on));
+    fullBtn.title = on ? 'Quitter le plein écran (F ou Échap)' : 'Plein écran (F)';
+  });
+
+  // ---------- quick access: every part of the plan, every réalisation, every competence ----------
+  // a click opens the slide, the article (reader) or the competence panel, without leaving the presentation
+  const menu = document.createElement('dialog');
+  menu.className = 'present-menu';
+  menu.setAttribute('aria-labelledby', 'presentMenuTitle');
+  const realisations = [...document.querySelectorAll('.synth-table tr[data-article]')].map(row => ({
+    id: row.dataset.article,
+    title: row.querySelector('th a')?.textContent.trim() || row.dataset.article,
+    period: (row.dataset.period || '').replace(/^Réalisations en cours de (\w)/, (m, c) => c.toUpperCase()),
+    covers: (row.dataset.covers || '').split(' ').filter(Boolean),
+  }));
+  // competences = panels of the tableau de synthèse (a chip C1–C6 opens one)
+  const competences = [...document.querySelectorAll('#synthese .synth-focus[data-panel]')].map(panel => ({
+    n: panel.dataset.panel,
+    title: panel.querySelector('.synth-focus-head h3')?.textContent.trim() || '',
+    count: panel.querySelector('.synth-focus-count')?.textContent.trim() || '',
+  }));
+  const periods = [...new Set(realisations.map(r => r.period))];
+  menu.innerHTML = `
+    <div class="pm-head">
+      <h2 id="presentMenuTitle">Accès rapide</h2>
+      <button type="button" class="pm-close" data-pm="close" aria-label="Fermer l’accès rapide">×</button>
+    </div>
+    <div class="pm-grid">
+      <div class="pm-col" role="group" aria-labelledby="pmPlan">
+        <h3 id="pmPlan">Plan de l’oral</h3>
+        <ol class="pm-plan">${plan.filter(part => steps.some(s => part.ids.includes(s.id))).map(part => `
+          <li><span class="pm-part">${part.number ? `<b>${part.number}</b>` : ''}${escapeHtml(part.title)}</span>
+            <span class="pm-steps">${steps.map((s, i) => (part.ids.includes(s.id) ? `<button type="button" data-pm-step="${i}">${escapeHtml(labelOf(s))}</button>` : '')).join('')}</span></li>`).join('')}
+        </ol>
+      </div>
+      <div class="pm-col" role="group" aria-labelledby="pmReal">
+        <h3 id="pmReal">Réalisations <small>${realisations.length}</small></h3>
+        ${periods.map(period => `<p class="pm-k">${escapeHtml(period)}</p><ul class="pm-list">${realisations.filter(r => r.period === period).map(r => `
+          <li><button type="button" data-pm-article="${escapeHtml(r.id)}"><span>${escapeHtml(r.title)}</span><small>${r.covers.map(c => `C${escapeHtml(c)}`).join(' ')}</small></button></li>`).join('')}</ul>`).join('')}
+      </div>
+      <div class="pm-col" role="group" aria-labelledby="pmComp">
+        <h3 id="pmComp">Compétences du bloc 1</h3>
+        <ul class="pm-list">${competences.map(c => `
+          <li><button type="button" data-pm-comp="${escapeHtml(c.n)}"><b>C${escapeHtml(c.n)}</b><span>${escapeHtml(c.title)}</span><small>${escapeHtml(c.count)}</small></button></li>`).join('')}</ul>
+        <p class="pm-keys"><kbd>←</kbd><kbd>→</kbd> diapositive · <kbd>S</kbd> accès rapide · <kbd>F</kbd> plein écran · <kbd>T</kbd> chronomètre · <kbd>Échap</kbd> quitter</p>
+      </div>
+    </div>`;
+  document.body.append(menu);
+  const menuBtn = bar.querySelector('[data-act="menu"]');
+  const openMenu = () => {
+    if (menu.open) return;
+    menu.querySelectorAll('[data-pm-step]').forEach(b => {
+      if (Number(b.dataset.pmStep) === current) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    menu.showModal();
+    menuBtn.setAttribute('aria-expanded', 'true');
+    (menu.querySelector('[data-pm-step][aria-current]') || menu.querySelector('button')).focus({ preventScroll: true });
+  };
+  menu.addEventListener('close', () => menuBtn.setAttribute('aria-expanded', 'false'));
+  menu.addEventListener('click', event => {
+    if (event.target === menu || event.target.closest('[data-pm="close"]')) { menu.close(); return; }
+    const step = event.target.closest('[data-pm-step]');
+    const article = event.target.closest('[data-pm-article]');
+    const comp = event.target.closest('[data-pm-comp]');
+    if (!step && !article && !comp) return;
+    menu.close();
+    if (step) goTo(Number(step.dataset.pmStep));
+    else if (article && typeof openArticleById === 'function') openArticleById(article.dataset.pmArticle);
+    else if (comp) {
+      const section = document.getElementById('synthese');
+      section?.querySelector(`.synth-chips [data-focus="${CSS.escape(comp.dataset.pmComp)}"]`)?.click();
+      const index = steps.indexOf(section);
+      if (index >= 0) goTo(index);
+    }
+  });
 
   launcher.addEventListener('click', () => setPresenting(true));
   document.querySelectorAll('[data-present-start]').forEach(btn => btn.addEventListener('click', () => {
@@ -296,6 +435,7 @@
     const act = event.target.closest('[data-act]')?.dataset.act;
     if (act === 'prev') prev();
     else if (act === 'next') next();
+    else if (act === 'menu') openMenu();
     else if (act === 'timer') toggleTimer();
     else if (act === 'reset') resetTimer();
     else if (act === 'full') toggleFullscreen();
@@ -317,10 +457,11 @@
       Home: () => goTo(0), End: () => goTo(steps.length - 1),
       f: toggleFullscreen, F: toggleFullscreen,
       t: toggleTimer, T: toggleTimer,
+      s: openMenu, S: openMenu,
       Escape: () => { if (!document.fullscreenElement) setPresenting(false); },
     };
-    // arrows inside scrollable widgets (article rail, certificates, table) keep their own behaviour
-    if (event.key.startsWith('Arrow') && event.target.closest('.article-rail, .cert-grid, .synth-wrap')) return;
+    // arrows inside scrollable widgets (article rail, certificates, table, tab lists) keep their own behaviour
+    if (event.key.startsWith('Arrow') && event.target.closest('.article-rail, .cert-grid, .synth-wrap, [role="tablist"]')) return;
     if (keys[event.key]) { event.preventDefault(); keys[event.key](); }
   });
 

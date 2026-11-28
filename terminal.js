@@ -79,7 +79,7 @@
         return [
           'Épreuve E5 · bloc 1 · oral de 40 min (10 + 30)',
           `Compétences couvertes : <s>${covered}</s>`,
-          go('#synthese', '→ tableau de synthèse') + '   ' + go('#criteres-e5', '→ critères évalués'),
+          go('#synthese', '→ tableau de synthèse et compétences'),
         ];
       },
     },

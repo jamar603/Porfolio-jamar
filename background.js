@@ -14,6 +14,15 @@
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const coarse = window.matchMedia('(pointer: coarse)').matches; // phones and tablets: lighter buffer, 60 fps cap
+  // integrated GPUs (Intel laptops) also draw the 3D hero: the slow satin is drawn at 30 fps there,
+  // which leaves the GPU to the scroll itself (the difference does not show on this slow motion)
+  const weakGpu = !coarse && (() => {
+    try {
+      const info = gl.getExtension('WEBGL_debug_renderer_info');
+      return /intel|swiftshader|llvmpipe|microsoft basic/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
+    } catch { return false; }
+  })();
+  const FRAME_GAP = coarse ? 15 : weakGpu ? 1000 / 30 - 2 : 0;
 
   const VERTEX = `#version 300 es
 void main() {
@@ -230,7 +239,8 @@ void main() {
 
   // drop the resolution step by step while frames keep running long
   const adapt = elapsed => {
-    slowFrames = elapsed > 0.024 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+    // at 30 fps every frame lasts 0.033 s: late means slower than ~24 fps there
+    slowFrames = elapsed > (FRAME_GAP > 20 ? 0.042 : 0.024) ? slowFrames + 1 : Math.max(0, slowFrames - 1);
     if (slowFrames > 45 && scale > 0.3) {
       slowFrames = 0;
       scale *= 0.8;
@@ -240,7 +250,8 @@ void main() {
 
   const loop = now => {
     // 120 Hz phones would shade every pixel twice as often for no visible gain
-    if (coarse && previous && now - previous < 15) {
+    // weak GPU: never on the same frame as the 3D hero (window.__gpuFrame), the two scenes alternate
+    if (FRAME_GAP && previous && (now - previous < FRAME_GAP || (weakGpu && window.__gpuFrame === now))) {
       frame = requestAnimationFrame(loop);
       return;
     }
@@ -248,6 +259,7 @@ void main() {
     previous = now;
     update(elapsed);
     draw();
+    window.__gpuFrame = now;
     adapt(elapsed);
     frame = requestAnimationFrame(loop);
   };

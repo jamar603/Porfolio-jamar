@@ -8,6 +8,15 @@
         "value": "space grotesk",
         "createdAt": "2026-11-04T08:19:47.332Z",
         "reason": "Claude: Space Grotesk is the site's existing heading and number font (used across style.css before this change); new chips and badges reuse it for consistency"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "certificats.js"
+        ],
+        "createdAt": "2026-11-28T14:05:19.100Z",
+        "reason": "Claude: pre-existing certificate viewer img; its src is set by show() in certificats.js before the dialog opens"
       }
     ]
   }

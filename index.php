@@ -175,7 +175,6 @@ function synthLabel(string $article): string {
           <div class="menu-panel" id="menu-e5">
           <p class="menu-panel-k">Épreuve E5 · bloc 1</p>
           <a href="#epreuve-e5" data-t="epreuve-e5"><span class="menu-ico" style="--c:var(--indigo)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="menu-txt"><strong>Modalités</strong><small>Déroulé de l’oral, dossier, plan</small></span></a>
-          <a href="#criteres-e5" data-t="criteres-e5"><span class="menu-ico" style="--c:var(--amber)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><span class="menu-txt"><strong>Critères évalués</strong><small>Les 6 compétences et leurs preuves</small></span></a>
           <a href="#synthese" data-t="synthese"><span class="menu-ico" style="--c:var(--amber)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span><span class="menu-txt"><strong>Tableau de synthèse</strong><small>Réalisations × compétences</small></span></a>
           <a href="#conclusion" data-t="conclusion"><span class="menu-ico" style="--c:var(--green)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span><span class="menu-txt"><strong>Conclusion</strong><small>Bilan et message au jury</small></span></a>
           <button type="button" class="menu-present" data-present-start><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Lancer le mode présentation<kbd>P</kbd></button>
@@ -229,7 +228,7 @@ function synthLabel(string $article): string {
         </a>
         <h1>
           <span class="neon-name">Jamar</span> <span class="neon-name">Carty</span><br>
-          <span class="sw"><span class="sr-only">Support et mise à disposition de services informatiques</span><span aria-hidden="true">Portfolio <span class="hero-rotate" data-words="Épreuve E5|Bloc 1|BTS SIO SLAM">Épreuve E5</span></span></span>
+          <span class="sw"><span class="sr-only">Portfolio de l’épreuve E5, BTS SIO SLAM</span><span aria-hidden="true">Portfolio <span class="hero-rotate" data-words="Épreuve E5|Bloc 1|BTS SIO SLAM">Épreuve E5</span></span></span>
         </h1>
         <p class="hero-sub">Développeur web et applicatif en 2<sup>e</sup> année de BTS SIO SLAM. <strong>13 réalisations</strong> qui couvrent <strong>les 6 compétences du bloc 1</strong>.</p>
         <div class="hero-cta">
@@ -345,38 +344,6 @@ $e5Plan = [
 <?php endforeach; ?>
         </ol>
       </div>
-    </div>
-  </div>
-</section>
-
-<section id="criteres-e5" class="e5 e5-criteria" data-step-label="Critères E5">
-  <div class="container">
-    <div class="section-head">
-      <div class="section-icon" style="background:var(--amber-soft);">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e5b567" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
-      </div>
-      <div><h2>Critères évalués</h2><p>Les 6 compétences du bloc 1 et leurs preuves</p></div>
-    </div>
-    <div class="e5-comps">
-<?php foreach ($synthCompetences as $i => [$label, $skills, $short]): ?>
-      <article class="e5-comp">
-        <div class="e5-comp-top"><span class="synth-num">C<?= $i + 1 ?></span><span class="e5-comp-count"><?= count($e5Coverage[$i + 1]) ?> réalisation<?= count($e5Coverage[$i + 1]) > 1 ? 's' : '' ?></span></div>
-        <h4><?= e($label) ?></h4>
-        <details class="e5-skills-wrap">
-          <summary>Savoir-faire du référentiel</summary>
-          <ul class="e5-skills">
-<?php foreach ($skills as $skill): ?>
-            <li><?= e($skill) ?></li>
-<?php endforeach; ?>
-          </ul>
-        </details>
-        <div class="e5-proofs">
-<?php foreach ($e5Coverage[$i + 1] as [$title, $article]): ?>
-          <a href="#articles" data-open-article="<?= e($article) ?>"><?= e($title) ?></a>
-<?php endforeach; ?>
-        </div>
-      </article>
-<?php endforeach; ?>
     </div>
   </div>
 </section>
@@ -633,59 +600,63 @@ foreach ($synthRealisations as $period => $rows) {
   </div>
 </section>
 
-<section id="projets">
-  <div class="container">
-    <div class="section-head">
-      <div class="section-icon" style="background:var(--mint-soft);">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
-      </div>
-      <div><h2>Projets</h2><p>Mes réalisations</p></div>
-      <div class="cube-scene" aria-hidden="true"><div class="cube"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
-    </div>
-
-    <div class="projects-grid">
-      <div class="project-card" data-shots="mediateq-csharp:01,03,05,07">
-        <img class="project-cover" src="images/articles/mediateq-csharp/cover.webp" alt="" loading="lazy">
-        <div class="project-title">Application Mediateq</div>
-        <div class="project-desc">Application Windows Forms pour gérer une médiathèque.</div>
-        <?= synthLabel('mediateq-csharp') ?>
-        <a class="project-link" href="#articles" data-open-article="mediateq-csharp">Lire le projet →</a>
-      </div>
-      <div class="project-card" data-shots="laravel-stage:01,03,05,07">
-        <img class="project-cover" src="images/articles/laravel-stage/cover.webp" alt="" loading="lazy">
-        <div class="project-title">Gestion des conventions de stage</div>
-        <div class="project-desc">Espaces et droits pour étudiants, enseignants et secrétariat.</div>
-        <?= synthLabel('laravel-stage') ?>
-        <a class="project-link" href="#articles" data-open-article="laravel-stage">Lire la mission →</a>
-      </div>
-      <div class="project-card" data-shots="react-native-stage:01,02">
-        <img class="project-cover" src="images/articles/react-native-stage/cover.webp" alt="" loading="lazy">
-        <div class="project-title">Application mobile connectée à une API</div>
-        <div class="project-desc">Application mobile reliée à une API REST.</div>
-        <?= synthLabel('react-native-stage') ?>
-        <a class="project-link" href="#articles" data-open-article="react-native-stage">Lire la mission →</a>
-      </div>
-      <div class="project-card" data-shots="glpi-inventory:01,03,05">
-        <img class="project-cover" src="images/articles/glpi-inventory/cover.webp" alt="" loading="lazy">
-        <div class="project-title">Gestion de parc informatique</div>
-        <div class="project-desc">Inventaire du parc informatique avec GLPI.</div>
-        <?= synthLabel('glpi-inventory') ?>
-        <a class="project-link" href="#articles" data-open-article="glpi-inventory">Lire le TP →</a>
-      </div>
-      <div class="project-card" data-shots="kadviser-model3d:01,02,03,04">
-        <img class="project-cover" src="images/articles/kadviser-model3d/cover.webp" alt="" loading="lazy">
-        <div class="project-title">K-Advisor et modélisation 3D</div>
-        <div class="project-desc">Application et modélisation 3D en stage.</div>
-        <?= synthLabel('kadviser-model3d') ?>
-        <a class="project-link" href="#articles" data-open-article="kadviser-model3d">Lire la mission →</a>
-      </div>
-    </div>
-    <div class="articles-cta-wrap">
-      <a class="btn-outline" href="#articles">Parcourir les 13 articles ↓</a>
-    </div>
-  </div>
-</section>
-
+<?php
+// articles (fiches) read once: tableau de synthèse panels and table loupe
+$articlesJson = json_decode((string) @file_get_contents(__DIR__ . '/articles.json'), true) ?: [];
+// competences of the bloc 1, one by one (panels of the tableau de synthèse, shown when a competence is picked): what each one means, what I did for it in each réalisation
+// (the sentence of the "Compétences mobilisées" part of the article) and the other documents that support it
+$e5Descriptions = [
+  1 => 'Connaître et suivre les ressources informatiques de l’organisation (matériel, logiciels, comptes), contrôler les droits d’accès et assurer la continuité du service.',
+  2 => 'Recevoir, suivre et traiter les incidents et les demandes des utilisateurs, y compris les demandes d’évolution d’une application.',
+  3 => 'Contribuer à l’image numérique de l’organisation : site web, médias professionnels et visibilité, dans le respect du cadre juridique.',
+  4 => 'Analyser les objectifs d’un projet, planifier les tâches et suivre l’avancement avec des outils adaptés (sprints, Kanban, tickets).',
+  5 => 'Tester, déployer et accompagner la mise en service d’une application ou d’un service pour ses utilisateurs.',
+  6 => 'Se former en continu, mener une veille technologique et gérer son identité professionnelle.',
+];
+$articleById = array_column($articlesJson, null, 'id');
+$e5Done = array_fill(1, count($synthCompetences), []);
+foreach ($synthRealisations as $rows) {
+  foreach ($rows as [$title, $article, $covered]) {
+    $proofs = [];
+    foreach ($articleById[$article]['sections'] ?? [] as $part) {
+      if (!empty($part['competences'])) $proofs = $part['competences'];
+    }
+    foreach ($covered as $c) {
+      $e5Done[$c][] = ['title' => $title, 'article' => $article, 'period' => $synthArticleMap[$article]['periodLabel'] ?? '', 'proof' => $proofs[(string) $c] ?? ''];
+    }
+  }
+}
+// other evidence: attestations (section Atouts, opened in the certificate viewer), documents of the articles
+$e5Extras = array_fill(1, count($synthCompetences), []);
+$certIndex = 0;
+foreach ($certificats as $cert) {
+  $groupStart = $certIndex;
+  $byComp = [];
+  foreach ($cert['docs'] as $k => $doc) {
+    foreach ($doc['skills'] as $n) {
+      $byComp[$n] ??= ['doc' => $certIndex, 'modules' => []];
+      $byComp[$n]['modules'][] = $k + 1;
+    }
+    $certIndex++;
+  }
+  ksort($byComp);
+  foreach ($byComp as $n => $m) {
+    $label = $cert['title'];
+    if (count($cert['docs']) > 1) $label .= ' · module' . (count($m['modules']) > 1 ? 's ' : ' ') . implode(', ', $m['modules']);
+    $e5Extras[$n][] = ['kind' => 'Attestation', 'label' => $label, 'href' => 'images/certifications/' . $cert['docs'][$m['doc'] - $groupStart]['file'], 'cert' => $m['doc']];
+  }
+}
+foreach ($articlesJson as $item) {
+  foreach ($item['documents'] ?? [] as $doc) {
+    foreach ($synthArticleMap[$item['id']]['competences'] ?? [] as $n) {
+      $e5Extras[$n][] = ['kind' => 'Document', 'label' => ucfirst(preg_replace('/^Télécharger (la |le )?/u', '', $doc['label'])) . ' · ' . ($item['title'] ?? ''), 'href' => $doc['href']];
+    }
+  }
+}
+$e5Extras[6][] = ['kind' => 'Veille', 'label' => 'Fiche de veille technologique', 'href' => 'veille-technologique.pdf', 'veille' => 'pdf'];
+$e5Extras[6][] = ['kind' => 'Identité pro', 'label' => 'Mon CV', 'href' => 'CVJAMAR-C.pdf'];
+$e5Extras[6][] = ['kind' => 'Identité pro', 'label' => 'Profil LinkedIn', 'href' => 'https://www.linkedin.com/in/jamar-carty', 'external' => true];
+?>
 <section id="synthese">
   <div class="container">
     <div class="section-head">
@@ -708,25 +679,53 @@ foreach ($synthRealisations as $period => $rows) {
       </button>
     </div>
 
-<?php foreach ($synthCompetences as $i => [$label, $skills, $short]): ?>
-    <div class="synth-focus" data-panel="<?= $i + 1 ?>" hidden>
+<?php foreach ($synthCompetences as $i => [$label, $skills, $short]): $n = $i + 1; ?>
+    <div class="synth-focus" data-panel="<?= $n ?>" hidden>
       <div class="synth-focus-head">
-        <span class="synth-num">C<?= $i + 1 ?></span>
+        <span class="synth-num">C<?= $n ?></span>
         <h3><?= e($label) ?></h3>
-        <span class="synth-focus-count"><?= count($e5Coverage[$i + 1]) ?> réalisation<?= count($e5Coverage[$i + 1]) > 1 ? 's' : '' ?></span>
+        <span class="synth-focus-count"><?= count($e5Done[$n]) ?> réalisation<?= count($e5Done[$n]) > 1 ? 's' : '' ?></span>
       </div>
-      <ul>
-<?php foreach ($skills as $skill): ?>
-        <li><?= e($skill) ?></li>
+      <p class="sf-desc"><?= e($e5Descriptions[$n]) ?></p>
+      <div class="sf-grid">
+        <div class="e5-done">
+          <h4>Ce que j’ai fait</h4>
+          <ul>
+<?php foreach ($e5Done[$n] as $done): ?>
+            <li>
+              <a href="#articles" data-open-article="<?= e($done['article']) ?>"><strong><?= e($done['title']) ?></strong><small><?= e($done['period']) ?></small><span class="e5-go" aria-hidden="true">→</span></a>
+<?php if ($done['proof'] !== ''): ?>
+              <p><?= e($done['proof']) ?></p>
+<?php endif; ?>
+            </li>
 <?php endforeach; ?>
-      </ul>
+          </ul>
+        </div>
+        <div class="sf-side">
+          <details class="e5-skills-wrap">
+            <summary>Savoir-faire du référentiel (<?= count($skills) ?>)</summary>
+            <ul class="sf-skills">
+<?php foreach ($skills as $skill): ?>
+              <li><?= e($skill) ?></li>
+<?php endforeach; ?>
+            </ul>
+          </details>
+<?php if ($e5Extras[$n]): ?>
+          <h4>Preuves complémentaires</h4>
+          <ul class="e5-extras">
+<?php foreach ($e5Extras[$n] as $extra): ?>
+            <li><a href="<?= e($extra['href']) ?>" target="_blank" rel="noopener<?= !empty($extra['external']) ? ' noreferrer' : '' ?>"<?= isset($extra['cert']) ? ' data-open-cert="' . $extra['cert'] . '"' : '' ?><?= isset($extra['veille']) ? ' data-veille="' . e($extra['veille']) . '"' : '' ?>><small><?= e($extra['kind']) ?></small><?= e($extra['label']) ?></a></li>
+<?php endforeach; ?>
+          </ul>
+<?php endif; ?>
+        </div>
+      </div>
     </div>
 <?php endforeach; ?>
 
 <?php
 // preview data for the table "loupe" (synthese.js): title, summary, cover and date of each article
 $synthPreview = [];
-$articlesJson = json_decode((string) @file_get_contents(__DIR__ . '/articles.json'), true) ?: [];
 foreach ($articlesJson as $item) {
   if (!isset($item['id'])) continue;
   $synthPreview[$item['id']] = [
@@ -778,9 +777,62 @@ foreach ($articlesJson as $item) {
       </table>
     </div>
 
-    <p class="synth-hint">Cliquez sur une compétence pour voir ses réalisations.</p>
+    <p class="synth-hint">Cliquez sur une compétence (C1 à C6) pour voir ce que j’ai fait et mes preuves.</p>
     <div class="synth-actions">
       <a class="btn-outline" href="tableau-synthese-bts-sio.pdf" target="_blank" rel="noopener">Tableau officiel · PDF</a>
+    </div>
+  </div>
+</section>
+
+<section id="projets">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-icon" style="background:var(--mint-soft);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+      </div>
+      <div><h2>Projets</h2><p>Mes réalisations</p></div>
+      <div class="cube-scene" aria-hidden="true"><div class="cube"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+    </div>
+
+    <div class="projects-grid">
+      <div class="project-card" data-shots="mediateq-csharp:01,03,05,07">
+        <img class="project-cover" src="images/articles/mediateq-csharp/cover.webp" alt="" loading="lazy">
+        <div class="project-title">Application Mediateq</div>
+        <div class="project-desc">Application Windows Forms pour gérer une médiathèque.</div>
+        <?= synthLabel('mediateq-csharp') ?>
+        <a class="project-link" href="#articles" data-open-article="mediateq-csharp">Lire le projet →</a>
+      </div>
+      <div class="project-card" data-shots="laravel-stage:01,03,05,07">
+        <img class="project-cover" src="images/articles/laravel-stage/cover.webp" alt="" loading="lazy">
+        <div class="project-title">Gestion des conventions de stage</div>
+        <div class="project-desc">Espaces et droits pour étudiants, enseignants et secrétariat.</div>
+        <?= synthLabel('laravel-stage') ?>
+        <a class="project-link" href="#articles" data-open-article="laravel-stage">Lire la mission →</a>
+      </div>
+      <div class="project-card" data-shots="react-native-stage:01,02">
+        <img class="project-cover" src="images/articles/react-native-stage/cover.webp" alt="" loading="lazy">
+        <div class="project-title">Application mobile connectée à une API</div>
+        <div class="project-desc">Application mobile reliée à une API REST.</div>
+        <?= synthLabel('react-native-stage') ?>
+        <a class="project-link" href="#articles" data-open-article="react-native-stage">Lire la mission →</a>
+      </div>
+      <div class="project-card" data-shots="glpi-inventory:01,03,05">
+        <img class="project-cover" src="images/articles/glpi-inventory/cover.webp" alt="" loading="lazy">
+        <div class="project-title">Gestion de parc informatique</div>
+        <div class="project-desc">Inventaire du parc informatique avec GLPI.</div>
+        <?= synthLabel('glpi-inventory') ?>
+        <a class="project-link" href="#articles" data-open-article="glpi-inventory">Lire le TP →</a>
+      </div>
+      <div class="project-card" data-shots="kadviser-model3d:01,02,03,04">
+        <img class="project-cover" src="images/articles/kadviser-model3d/cover.webp" alt="" loading="lazy">
+        <div class="project-title">K-Advisor et modélisation 3D</div>
+        <div class="project-desc">Application et modélisation 3D en stage.</div>
+        <?= synthLabel('kadviser-model3d') ?>
+        <a class="project-link" href="#articles" data-open-article="kadviser-model3d">Lire la mission →</a>
+      </div>
+    </div>
+    <div class="articles-cta-wrap">
+      <a class="btn-outline" href="#articles">Parcourir les 13 articles ↓</a>
     </div>
   </div>
 </section>
@@ -1238,7 +1290,7 @@ foreach ($articlesJson as $item) {
     <div class="contact-wrap">
       <div class="contact-message">
         <h3>Un projet ou une opportunité ?</h3>
-        <p>Pour échanger au sujet de mon parcours ou d'une collaboration, écrivez-moi directement.</p>
+        <p>Pour échanger au sujet de mon parcours ou d’une collaboration, écrivez-moi directement.</p>
         <form class="contact-form" id="contactForm" action="contact.php" method="post" novalidate>
           <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
           <div class="field-trap" aria-hidden="true">
@@ -1277,7 +1329,7 @@ foreach ($articlesJson as $item) {
         </div>
         <div class="row">
           <div class="row-icon" style="background:var(--mint-soft);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8" cy="9" r="1.2"/><path d="M8 12v5M12 12v5M12 14c0-1.5 1-2 2-2s2 .5 2 2v3"/></svg></div>
-          <div class="row-text"><div class="k">LinkedIn</div><a class="v" href="http://www.linkedin.com/in/jamar-carty" target="_blank" rel="noopener">linkedin.com/in/jamar-carty</a></div>
+          <div class="row-text"><div class="k">LinkedIn</div><a class="v" href="https://www.linkedin.com/in/jamar-carty" target="_blank" rel="noopener noreferrer">linkedin.com/in/jamar-carty</a></div>
         </div>
         <div class="row">
           <div class="row-icon" style="background:var(--indigo-soft);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8l4 4-4 4"/></svg></div>

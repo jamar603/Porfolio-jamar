@@ -136,6 +136,166 @@ function createArticleCard(article, index){
   return card;
 }
 
+// Draft mode: the empty points of a fiche show a dashed "À compléter" box, so the author sees what is
+// missing. It is on for a local copy (localhost, file) or with ?brouillon in the address; on the
+// published site an empty point is simply left out, the jury never sees a placeholder.
+const ficheDraftMode = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+  || location.protocol === 'file:'
+  || new URLSearchParams(location.search).has('brouillon');
+
+// hints shown in draft mode for a point that has no content yet
+const FICHE_HINTS = {
+  besoin: 'Décrivez le besoin ou la problématique de départ.',
+  travail: 'Décrivez ce que vous avez fait personnellement (surtout pour un projet d’équipe).',
+  fonctionnalites: 'Listez les fonctionnalités que vous avez développées.',
+  difficultes: 'Décrivez une ou deux difficultés réellement rencontrées.',
+  solutions: 'Expliquez la solution technique apportée à chaque difficulté.',
+  resultats: 'Décrivez le résultat obtenu.',
+  preuves: 'Ajoutez un lien vers le code source (GitHub) ou une démonstration.',
+};
+
+// "Fiche de réalisation": the 12 points expected for a BTS SIO SLAM réalisation, built from the
+// article itself (context, technical environment, bilan, competences, gallery, documents) and from its
+// "fiche" object in articles.json (need, personal work, features, difficulties, solutions, links).
+function createFiche(article){
+  const fiche = article.fiche || {};
+  const synth = synthArticles[article.id];
+  const sectionOf = start => article.sections.find(section => section.heading.toLowerCase().startsWith(start));
+  const contextSection = sectionOf('contexte');
+  const techSection = sectionOf('environnement');
+  const resultSection = sectionOf('bilan');
+  const proofSection = article.sections.find(section => section.competences);
+  const gallery = article.gallery || [];
+
+  const section = document.createElement('section');
+  section.className = 'article-dialog-section article-fiche';
+  addText(section, 'h3', '', 'Fiche de réalisation');
+  addText(section, 'p', 'fiche-lead', 'Les points clés de la réalisation, détaillés dans les parties suivantes.');
+  const grid = document.createElement('dl');
+  grid.className = 'fiche-grid';
+  section.append(grid);
+
+  let number = 0;
+  // one point: label, then its content (a list, paragraphs or nodes); empty = placeholder or nothing
+  const addPoint = (label, content, { hint, wide } = {}) => {
+    const items = Array.isArray(content) ? content.filter(Boolean) : (content ? [content] : []);
+    if (!items.length && !(ficheDraftMode && hint)) return;
+    number += 1;
+    const point = document.createElement('div');
+    point.className = `fiche-item${wide ? ' fiche-wide' : ''}`;
+    const term = document.createElement('dt');
+    addText(term, 'span', 'fiche-n', String(number).padStart(2, '0'));
+    term.append(label);
+    const value = document.createElement('dd');
+    if (!items.length){
+      value.className = 'fiche-todo';
+      addText(value, 'strong', '', 'À compléter');
+      addText(value, 'span', '', hint);
+    } else if (items.length === 1 && typeof items[0] === 'string'){
+      addText(value, 'p', '', items[0]);
+    } else if (items.every(item => typeof item === 'string')){
+      const list = document.createElement('ul');
+      list.className = 'article-list';
+      items.forEach(item => addText(list, 'li', '', item));
+      value.append(list);
+    } else {
+      value.append(...items);
+    }
+    point.append(term, value);
+    grid.append(point);
+  };
+
+  // 1. title, with its row of the tableau de synthèse
+  const title = document.createElement('p');
+  addText(title, 'strong', '', article.title);
+  if (synth?.row && synth.row !== article.title) addText(title, 'span', 'fiche-sub', `Tableau de synthèse : ${synth.row}`);
+  addPoint('Titre du projet', [title], { wide: true });
+
+  // 2. context: period of the BTS (formation or stage) and the context written in the article
+  const context = document.createElement('div');
+  if (synth?.periodLabel) addText(context, 'span', 'fiche-badge', synth.periodLabel === 'Formation' ? 'Cadre pédagogique · formation' : `Cadre professionnel · ${synth.periodLabel}`);
+  (contextSection?.paragraphs || []).forEach(paragraph => addText(context, 'p', '', paragraph));
+  addPoint('Contexte', context.childNodes.length ? [context] : [], { wide: true });
+
+  addPoint('Besoin ou problématique', fiche.besoin, { hint: FICHE_HINTS.besoin });
+  addPoint('Objectifs', contextSection?.list || []);
+
+  // 5. technologies and tools: chips
+  const techList = techSection?.list?.length ? techSection.list : article.tags;
+  const tech = document.createElement('div');
+  tech.className = 'fiche-chips';
+  (techList || []).forEach(item => addText(tech, 'span', '', item));
+  addPoint('Technologies et outils', techList?.length ? [tech] : []);
+
+  addPoint('Mon travail personnel', fiche.travail || [], { hint: FICHE_HINTS.travail, wide: true });
+  addPoint('Fonctionnalités développées', fiche.fonctionnalites || [], { hint: FICHE_HINTS.fonctionnalites });
+  addPoint('Difficultés rencontrées', fiche.difficultes || [], { hint: FICHE_HINTS.difficultes });
+  addPoint('Solutions techniques apportées', fiche.solutions || [], { hint: FICHE_HINTS.solutions });
+  addPoint('Résultats obtenus', resultSection?.paragraphs || [], { hint: FICHE_HINTS.resultats });
+
+  // 11. competences of the tableau de synthèse, with what was done for each one
+  const comps = document.createElement('ul');
+  comps.className = 'fiche-comps';
+  (synth?.competences || []).forEach(n => {
+    const item = document.createElement('li');
+    addText(item, 'span', 'article-proof-num', `C${n}`);
+    const text = document.createElement('div');
+    addText(text, 'strong', '', synthCompetences[n - 1]?.label || '');
+    const proof = proofSection?.competences?.[n];
+    if (proof) addText(text, 'p', '', proof);
+    item.append(text);
+    comps.append(item);
+  });
+  addPoint('Compétences BTS SIO mobilisées', comps.children.length ? [comps] : [], { wide: true });
+
+  // 12. technical proofs: screenshots (opens the viewer), documents, code and demo links
+  const proofs = document.createElement('div');
+  proofs.className = 'fiche-proofs';
+  if (gallery.length){
+    const shots = addText(proofs, 'button', 'fiche-proof', `${gallery.length} capture${gallery.length > 1 ? 's' : ''} d’écran`);
+    shots.type = 'button';
+    shots.setAttribute('aria-label', `Voir les ${gallery.length} captures d’écran en grand`);
+    shots.addEventListener('click', () => openLightbox(gallery, 0));
+  }
+  (article.documents || []).forEach(doc => {
+    const link = addText(proofs, 'a', 'fiche-proof', doc.label.replace(/^Télécharger (la |le )?(.)/i, (m, art, first) => first.toUpperCase()));
+    link.href = doc.href;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    if (doc.meta) addText(link, 'small', '', doc.meta);
+  });
+  (fiche.liens || []).forEach(item => {
+    const link = addText(proofs, 'a', 'fiche-proof', item.label);
+    link.href = item.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  });
+  if (ficheDraftMode && !(fiche.liens || []).length){
+    const todo = document.createElement('p');
+    todo.className = 'fiche-todo';
+    addText(todo, 'strong', '', 'À compléter');
+    addText(todo, 'span', '', FICHE_HINTS.preuves);
+    proofs.append(todo);
+  }
+  addPoint('Preuves techniques', proofs.children.length ? [proofs] : [], { wide: true });
+
+  // two columns: a point left alone on its row (before a wide one, or last) takes the whole row
+  let column = 0;
+  let previous = null;
+  [...grid.children].forEach(point => {
+    if (point.classList.contains('fiche-wide')){
+      if (column === 1) previous.classList.add('fiche-wide');
+      column = 0;
+    } else {
+      column = (column + 1) % 2;
+    }
+    previous = point;
+  });
+  if (column === 1) previous.classList.add('fiche-wide');
+
+  return section;
+}
+
 function renderArticle(article){
   dialogContent.replaceChildren();
 
@@ -159,6 +319,7 @@ function renderArticle(article){
   dialogContent.append(meta);
   addText(dialogContent, 'h2', '', article.title).id = 'articleDialogTitle';
   addText(dialogContent, 'p', 'article-dialog-summary', article.summary);
+  dialogContent.append(createFiche(article));
 
   // photos shown inside the part they illustrate (section.photos = indexes in the gallery);
   // a click opens the viewer on the whole gallery, at that photo
@@ -439,7 +600,8 @@ function filterArticles(){
       return competence ? `C${number} ${competence.label} ${(competence.skills || []).join(' ')}` : '';
     }).join(' ');
     const sectionText = article ? article.sections.flatMap(section => [section.heading, ...section.paragraphs, ...(section.list || []), ...Object.values(section.competences || {}), ...(section.steps || []).flatMap(step => [step.title, ...step.paragraphs, ...(step.list || [])])]).join(' ') : '';
-    const matchesText = normalizeText(`${card.textContent} ${synth?.periodLabel || ''} ${synth?.row || ''} ${competenceText} ${sectionText}`).includes(query);
+    const ficheText = article?.fiche ? Object.values(article.fiche).flat().map(value => (typeof value === 'string' ? value : value?.label || '')).join(' ') : '';
+    const matchesText = normalizeText(`${card.textContent} ${synth?.periodLabel || ''} ${synth?.row || ''} ${competenceText} ${sectionText} ${ficheText}`).includes(query);
     const matchesPeriod = activePeriod === 'all' || synth?.period === activePeriod;
     const matchesCompetence = activeCompetence === 'all' || (synth?.competences || []).includes(Number(activeCompetence));
     card.hidden = !matchesText || !matchesPeriod || !matchesCompetence;
