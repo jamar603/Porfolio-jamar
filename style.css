@@ -3492,3 +3492,9 @@ nav .container{ max-width:1520px; }
   .cat-hero-grid{ grid-template-columns:1fr; }
   a{ text-decoration:none; }
 }
+/* phones and tablets: sections far below the screen are not laid out nor painted until they come near
+   (content-visibility); the page opens and scrolls faster. Not on computers: the presentation mode and the
+   fit-to-screen scaling measure every section. */
+@media (max-width:960px){
+  body > section:not(.hero){ content-visibility:auto; contain-intrinsic-size:auto 1100px; }
+}

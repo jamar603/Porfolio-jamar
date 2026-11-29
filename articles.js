@@ -103,10 +103,13 @@ function createArticleCard(article, index){
   media.dataset.category = article.category;
   if (article.cover){
     const image = document.createElement('img');
-    image.src = article.cover;
-    image.alt = article.coverAlt || '';
+    // loading and size before src: with src first, the browser starts the download at once (not lazy)
     image.loading = 'lazy';
     image.decoding = 'async';
+    image.width = 640;
+    image.height = 360;
+    image.alt = article.coverAlt || '';
+    image.src = article.cover;
     image.addEventListener('error', () => addArticlePlaceholder(media, article), { once:true });
     media.append(image);
   } else {
@@ -331,12 +334,13 @@ function renderArticle(article){
   // A click on a large photo opens the full-screen viewer on the photos of that part.
   const makeImage = (photo, eager) => {
     const image = document.createElement('img');
-    image.src = photo.src;
+    // loading before src, otherwise every capture of the article downloads at once
+    image.loading = eager ? 'eager' : 'lazy';
+    image.decoding = 'async';
     image.alt = photo.caption || '';
     if (photo.width) image.width = photo.width;
     if (photo.height) image.height = photo.height;
-    image.loading = eager ? 'eager' : 'lazy';
-    image.decoding = 'async';
+    image.src = photo.src;
     return image;
   };
   const makeZoom = (photos, i) => {
@@ -617,7 +621,14 @@ function filterArticles(){
 }
 
 // horizontal rail: arrows scroll by one screen of cards, and turn off at each end
+// (measured in the next frame, once per frame: reading the rail width right away forced a layout of the
+// whole page while it was still loading)
+let railFrame = 0;
 function updateRailButtons(){
+  if (!railFrame) railFrame = requestAnimationFrame(measureRail);
+}
+function measureRail(){
+  railFrame = 0;
   const maxScroll = articleGrid.scrollWidth - articleGrid.clientWidth;
   railPrev.disabled = articleGrid.scrollLeft <= 4;
   railNext.disabled = articleGrid.scrollLeft >= maxScroll - 4;

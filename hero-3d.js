@@ -1,4 +1,7 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+// three.js is downloaded only once the page has loaded (dynamic import in init below): its 290 KB never
+// delay the first display, and it is not downloaded at all on a slow connection or in data-saver mode
+const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+let THREE;
 
 const container = document.getElementById('heroScene');
 if (!container) throw new Error('Hero scene container not found');
@@ -62,7 +65,13 @@ const makeTagTexture = (label, color) => {
 
 // Built once the browser is idle: the scene (geometry, textures, shader compilation) is the heaviest
 // work of the page, it must not block the first paint nor the first scroll. The text fallback shows meanwhile.
-const init = () => {
+const init = async () => {
+try {
+  THREE = await import(THREE_URL);
+} catch (error) {
+  console.warn('Scène 3D non chargée, image de remplacement conservée.', error);
+  return;
+}
 try {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 60);
@@ -600,5 +609,14 @@ try {
   fallback.hidden = false;
 }
 };
-if ('requestIdleCallback' in window) requestIdleCallback(init, { timeout: 900 });
-else setTimeout(init, 120);
+// slow connection, data saver or a phone with little memory: the text fallback stays, no 3D download
+const connection = navigator.connection;
+const lite = Boolean(connection?.saveData) || /2g|3g/.test(connection?.effectiveType || '') || (navigator.deviceMemory || 8) <= 2;
+const schedule = () => {
+  if ('requestIdleCallback' in window) requestIdleCallback(init, { timeout: 1500 });
+  else setTimeout(init, 200);
+};
+if (!lite) {
+  if (document.readyState === 'complete') schedule();
+  else window.addEventListener('load', schedule, { once: true });
+}

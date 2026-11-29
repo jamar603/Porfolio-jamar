@@ -193,8 +193,13 @@ void main() {
     pageHeight = document.documentElement.scrollHeight;
     anchorsDirty = false;
   };
-  // re-measure only when the page height changes, not on a timer (a forced layout every second stutters phones)
-  new ResizeObserver(() => { anchorsDirty = true; }).observe(document.body);
+  // re-measure only when the page height changes, and once it has stopped changing: while the page loads
+  // (articles, images, fonts) the height changes many times, and each measure forces a layout of the whole page
+  let measureTimer = 0;
+  new ResizeObserver(() => {
+    clearTimeout(measureTimer);
+    measureTimer = setTimeout(() => { anchorsDirty = true; }, 250);
+  }).observe(document.body);
 
   // which form the page is on: the section under the middle of the viewport,
   // morphing into the next one over the last third of each section
@@ -221,6 +226,7 @@ void main() {
   };
 
   const draw = () => {
+    if (!program) return;
     const k = Math.floor(form);
     const a = FORMS[k % FORMS.length];
     const b = FORMS[(k + 1) % FORMS.length];
@@ -268,7 +274,7 @@ void main() {
     cancelAnimationFrame(frame);
     frame = 0;
     previous = 0;
-    if (gl.isContextLost()) return;
+    if (gl.isContextLost() || !program) return; // not booted yet (boot() below)
     if (reducedMotion.matches) {
       fadeIn = 1;
       scroll.current = window.scrollY;
@@ -293,15 +299,22 @@ void main() {
   canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); cancelAnimationFrame(frame); });
   canvas.addEventListener('webglcontextrestored', () => { setup(); resize(); start(); });
 
-  try {
-    setup();
-  } catch (error) {
-    console.warn('Satin background disabled:', error);
-    canvas.remove();
-    return;
-  }
-  resize();
-  measureAnchors();
-  form = targetForm(); // a reload halfway down the page starts on that section's form
-  start();
+  // started once the page has loaded: compiling the shader and measuring the sections are the heaviest
+  // work of the first second; the CSS background shows until then and the satin fades in over it
+  const boot = () => {
+    try {
+      setup();
+    } catch (error) {
+      console.warn('Satin background disabled:', error);
+      canvas.remove();
+      return;
+    }
+    resize();
+    measureAnchors();
+    form = targetForm(); // a reload halfway down the page starts on that section's form
+    start();
+  };
+  const later = () => ('requestIdleCallback' in window ? requestIdleCallback(boot, { timeout: 600 }) : setTimeout(boot, 50));
+  if (document.readyState === 'complete') later();
+  else window.addEventListener('load', later, { once: true });
 })();

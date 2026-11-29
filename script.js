@@ -15,7 +15,10 @@ const updateNavActive = () => {
 };
 window.addEventListener('scroll', () => { if (!navFrame) navFrame = requestAnimationFrame(updateNavActive); }, { passive: true });
 window.addEventListener('resize', updateNavActive);
-updateNavActive();
+// first highlight once the page has loaded: measuring the sections while the page is still being built
+// forced an extra layout of the whole page (very slow on phones)
+if (document.readyState === 'complete') requestAnimationFrame(updateNavActive);
+else window.addEventListener('load', () => requestAnimationFrame(updateNavActive), { once: true });
 
 // contact form: sent to its action (contact.php, or FormSubmit on the static build) in the background; without JavaScript the form posts normally
 const contactForm = document.getElementById('contactForm');
