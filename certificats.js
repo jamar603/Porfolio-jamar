@@ -222,4 +222,13 @@
       openViewer(Number(card.dataset.doc) || 0);
     });
   });
+  // links elsewhere in the page (competences of the bloc 1) open the viewer on one attestation
+  document.addEventListener('click', event => {
+    const link = event.target.closest('[data-open-cert]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+    const index = Number(link.dataset.openCert);
+    if (!Number.isInteger(index) || index < 0 || index >= docs.length) return;
+    event.preventDefault();
+    openViewer(index);
+  });
 })();

@@ -60,6 +60,9 @@ const makeTagTexture = (label, color) => {
   return texture;
 };
 
+// Built once the browser is idle: the scene (geometry, textures, shader compilation) is the heaviest
+// work of the page, it must not block the first paint nor the first scroll. The text fallback shows meanwhile.
+const init = () => {
 try {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 60);
@@ -370,7 +373,10 @@ try {
   let heroHeight = container.offsetHeight || 1;
   let boundsDirty = false;
   let inView = true;
-  window.addEventListener('scroll', () => { boundsDirty = true; }, { passive: true });
+  // while the page scrolls, the scene keeps its last frame (the GPU is left to the scroll and the satin
+  // background); it starts again a moment after the scroll stops
+  let scrollingUntil = 0;
+  window.addEventListener('scroll', () => { boundsDirty = true; scrollingUntil = performance.now() + 160; }, { passive: true });
   window.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse' || reducedMotion.matches || !inView) return;
     if (boundsDirty) { bounds = container.getBoundingClientRect(); boundsDirty = false; }
@@ -434,8 +440,14 @@ try {
   let animationFrame = 0;
 
   let lastRender = 0;
+  let scrollEase = clamp(window.scrollY / heroHeight);
   const render = time => {
-    if (FRAME_GAP && lastRender && time - lastRender < FRAME_GAP) {
+    if (lastRender && time < scrollingUntil && !reducedMotion.matches) {
+      animationFrame = document.hidden || !inView ? 0 : requestAnimationFrame(render);
+      return;
+    }
+    // weak GPU: the satin background (background.js) and this scene draw on alternate frames
+    if (FRAME_GAP && lastRender && (time - lastRender < FRAME_GAP || window.__gpuFrame === time)) {
       animationFrame = document.hidden || !inView ? 0 : requestAnimationFrame(render);
       return;
     }
@@ -476,7 +488,9 @@ try {
     }
 
     // scroll: tilt away as the hero leaves the viewport
-    const scrollProgress = clamp(window.scrollY / heroHeight);
+    // eased, so the scene settles smoothly after a scroll pause instead of jumping
+    scrollEase = still ? clamp(window.scrollY / heroHeight) : lerp(scrollEase, clamp(window.scrollY / heroHeight), 1 - Math.exp(-9 * dt));
+    const scrollProgress = scrollEase;
 
     const idle = still ? 0 : t;
     rig.position.y = lerp(-1.4, 0, enter) + Math.sin(idle * 0.9) * 0.08 + hover.value * 0.18 - scrollProgress * 0.8;
@@ -552,6 +566,7 @@ try {
     keyboardKeys.instanceColor.needsUpdate = true;
 
     renderer.render(scene, camera);
+    window.__gpuFrame = time;
     if (!still) adapt(dt);
     animationFrame = still || document.hidden || !inView ? 0 : requestAnimationFrame(render);
   };
@@ -559,10 +574,11 @@ try {
   // lower the resolution step by step while frames keep running long (weak GPUs, two WebGL scenes at once)
   let slowFrames = 0;
   function adapt(dt) {
-    slowFrames = dt > (FRAME_GAP ? 0.045 : 0.024) ? slowFrames + 1 : Math.max(0, slowFrames - 1);
-    if (slowFrames > 40 && pixelRatio > 0.75) {
+    // at 30 fps a frame lasts 0.033 s: above 0.038 s (under ~26 fps) the frame is late
+    slowFrames = dt > (FRAME_GAP ? 0.038 : 0.024) ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+    if (slowFrames > 30 && pixelRatio > 0.7) {
       slowFrames = 0;
-      pixelRatio = Math.max(0.75, pixelRatio * 0.8);
+      pixelRatio = Math.max(0.7, pixelRatio * 0.85);
       renderer.setPixelRatio(pixelRatio);
       renderer.setSize(bounds.width, bounds.height, false);
     }
@@ -583,3 +599,6 @@ try {
   console.error('Impossible de créer la scène 3D du hero.', error);
   fallback.hidden = false;
 }
+};
+if ('requestIdleCallback' in window) requestIdleCallback(init, { timeout: 900 });
+else setTimeout(init, 120);
