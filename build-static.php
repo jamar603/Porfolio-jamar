@@ -9,6 +9,9 @@ $root = __DIR__;
 $out = $argv[1] ?? $root . '/_site';
 $contactEndpoint = 'https://formsubmit.co/ajax/jamarcarty131@gmail.com';
 
+// links between pages point to the static files (php/portfolio-data.php: category_url(), home_url())
+define('STATIC_BUILD', true);
+
 // render index.php as a first-time visitor would see it
 ob_start();
 require $root . '/index.php';
@@ -29,16 +32,31 @@ $html = str_replace(
 $html = preg_replace('/\s*<a class="footer-admin".*?<\/a>/s', '', $html);
 
 // cache busting: phones keep style.css and scripts cached, so a new deploy could show new HTML with old CSS
-$html = preg_replace_callback('/(href|src)="([\w-]+\.(?:css|js))"/', function ($m) use ($root) {
+$bust = fn(string $html): string => preg_replace_callback('/(href|src)="([\w-]+\.(?:css|js))"/', function ($m) use ($root) {
     $file = $root . '/' . $m[2];
     return is_file($file) ? sprintf('%s="%s?v=%s"', $m[1], $m[2], substr(md5_file($file), 0, 8)) : $m[0];
 }, $html);
+$html = $bust($html);
+
+// one page per category of the tableau de synthèse (c1-….php … c6-….php, content in php/categorie-page.php),
+// written as c1-gerer-le-patrimoine-informatique.html …
+$categoryPages = [];
+// (the page runs in this scope and uses $c and $n itself: the page number lives in $pageNumber)
+foreach (range(1, count($synthCompetences)) as $pageNumber) {
+    $pageName = category_slug($pageNumber) . '.html';
+    ob_start();
+    require $root . '/' . category_slug($pageNumber) . '.php';
+    $categoryPages[$pageName] = $bust(ob_get_clean());
+}
 
 if (is_dir($out)) {
     exit("Output folder already exists: $out\n");
 }
 mkdir($out, 0777, true);
 file_put_contents("$out/index.html", $html);
+foreach ($categoryPages as $name => $page) {
+    file_put_contents("$out/$name", $page);
+}
 touch("$out/.nojekyll");
 
 // static files served as-is; PHP, admin and private data stay out

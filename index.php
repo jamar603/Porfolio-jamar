@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
-require __DIR__ . '/php/bootstrap.php';
-require __DIR__ . '/php/admin-service.php';
+require_once __DIR__ . '/php/bootstrap.php';
+require_once __DIR__ . '/php/admin-service.php';
+require_once __DIR__ . '/php/portfolio-data.php';
 
 // result of a contact form post when JavaScript is off (see contact.php)
 $contactFlash = take_flash();
@@ -23,109 +24,6 @@ if (is_admin()) {
     }
 }
 
-// certificats (section Atouts): card + explanation shown in the certificate viewer (certificats.js)
-// each one: what the document is, the result, the details, what it taught, the BTS SIO competences it supports
-$certificats = [
-  // each certificate: one card on the page; 'docs' = the documents shown in the viewer
-  // (short text: one sentence, the result, up to 3 key points, competences C1 to C6)
-  [
-    'badge' => 'MOOC', 'title' => 'SecNumacadémie', 'meta' => 'ANSSI · 2023',
-    'docs' => [[
-      'file' => 'anssi.jpg', 'w' => 1754, 'h' => 1241,
-      'alt' => "Attestation de suivi SecNumacadémie de l'ANSSI délivrée à Jamar Carty",
-      'title' => 'SecNumacadémie', 'badge' => 'MOOC · ANSSI',
-      'about' => 'Le MOOC de l’ANSSI sur les bases de la cybersécurité.',
-      'result' => '4 modules validés · 82 à 96 %',
-      'points' => ['Mots de passe et double authentification', 'Navigation sûre et hameçonnage', 'Sécurité du poste et sauvegardes'],
-      'skills' => [1, 2],
-    ]],
-  ],
-  [
-    'badge' => 'Certificat', 'title' => 'Cyber Awareness 2025', 'meta' => 'DoD Cyber Exchange · 2024',
-    'docs' => [[
-      'file' => 'cyber-awareness.jpg', 'w' => 1754, 'h' => 1241,
-      'alt' => 'Certificat Cyber Awareness Challenge 2025 délivré à Jamar Carty',
-      'title' => 'Cyber Awareness Challenge 2025', 'badge' => 'Certificat · en anglais',
-      'about' => 'Sensibilisation à la cybersécurité du Département de la Défense américain.',
-      'result' => 'Terminé · novembre 2024',
-      'points' => ['Hameçonnage et ingénierie sociale', 'Protection des informations sensibles', 'Sécurité mobile et télétravail'],
-      'skills' => [1, 6],
-    ]],
-  ],
-  [
-    'badge' => 'Certification', 'title' => 'Pix · 434 pix', 'meta' => 'Niveau Indépendant 2 · 2026',
-    'docs' => [[
-      'file' => 'pix.jpg', 'w' => 1754, 'h' => 1241,
-      'alt' => 'Certification Pix, niveau Indépendant 2, délivrée à Jamar Carty',
-      'title' => 'Certification Pix', 'badge' => 'Certification nationale',
-      'about' => 'La certification officielle des compétences numériques.',
-      'result' => '434 pix · niveau Indépendant 2',
-      'points' => ['Recherche et fiabilité de l’information', 'Outils bureautiques et collaboratifs', 'Protection des données'],
-      'skills' => [6],
-    ]],
-  ],
-  [
-    'badge' => '5 modules', 'title' => 'RGPD · L’atelier CNIL', 'meta' => 'CNIL · 2023 · 90 à 100 %',
-    'docs' => [
-      ['file' => 'cnil-1.jpg', 'w' => 1754, 'h' => 1241, 'alt' => "Attestation CNIL, L'atelier RGPD, Module 1, délivrée à Jamar Carty",
-       'title' => 'Le RGPD et ses notions clés', 'badge' => 'CNIL · Module 1', 'about' => 'Les bases du RGPD.', 'result' => 'Score 90 %',
-       'points' => ['Donnée personnelle et traitement', 'Responsable de traitement et sous-traitant'], 'skills' => [1, 3]],
-      ['file' => 'cnil-2.jpg', 'w' => 1754, 'h' => 1241, 'alt' => "Attestation CNIL, L'atelier RGPD, Module 2, délivrée à Jamar Carty",
-       'title' => 'Les principes de la protection des données', 'badge' => 'CNIL · Module 2', 'about' => 'Les règles de chaque traitement de données.', 'result' => 'Score 100 %',
-       'points' => ['Finalité et base légale', 'Minimisation et durée de conservation', 'Droits des personnes'], 'skills' => [1, 3]],
-      ['file' => 'cnil-3.jpg', 'w' => 1754, 'h' => 1241, 'alt' => "Attestation CNIL, L'atelier RGPD, Module 3, délivrée à Jamar Carty",
-       'title' => 'Les responsabilités des acteurs', 'badge' => 'CNIL · Module 3', 'about' => 'Qui est responsable de quoi.', 'result' => 'Score 100 %',
-       'points' => ['Principe de responsabilité', 'Gestion d’une violation de données'], 'skills' => [1, 4]],
-      ['file' => 'cnil-4.jpg', 'w' => 1754, 'h' => 1241, 'alt' => "Attestation CNIL, L'atelier RGPD, Module 4, délivrée à Jamar Carty",
-       'title' => 'Le DPO et les outils de la conformité', 'badge' => 'CNIL · Module 4', 'about' => 'Le délégué à la protection des données et ses outils.', 'result' => 'Score 93 %',
-       'points' => ['Rôle du DPO', 'Registre des traitements', 'Analyse d’impact (AIPD)'], 'skills' => [1, 4]],
-      ['file' => 'cnil-5.png', 'w' => 1523, 'h' => 1523, 'alt' => "Attestation CNIL, L'atelier RGPD, Module 5, délivrée à Jamar Carty",
-       'title' => 'Les collectivités territoriales', 'badge' => 'CNIL · Module 5', 'about' => 'Le RGPD dans les services publics locaux.', 'result' => 'Score 96 %',
-       'points' => ['Traitements propres aux collectivités'], 'skills' => [1, 5]],
-    ],
-  ],
-];
-
-// tableau de synthèse (bloc 1, épreuve E5): used by the E5 section, the table and the article filters
-// each competence: full title, its skills, short label for the mobile chips
-$synthCompetences = [
-  ['Gérer le patrimoine informatique', ['Recenser et identifier les ressources numériques', 'Exploiter des référentiels, normes et standards adoptés par le prestataire informatique', 'Mettre en place et vérifier les niveaux d’habilitation associés à un service', 'Vérifier les conditions de la continuité d’un service informatique', 'Gérer des sauvegardes', 'Vérifier le respect des règles d’utilisation des ressources numériques'], 'Patrimoine informatique'],
-  ['Répondre aux incidents et aux demandes d’assistance et d’évolution', ['Collecter, suivre et orienter des demandes', 'Traiter des demandes concernant les services réseau et système, applicatifs', 'Traiter des demandes concernant les applications'], 'Incidents et demandes'],
-  ['Développer la présence en ligne de l’organisation', ['Participer à la valorisation de l’image de l’organisation sur les médias numériques en tenant compte du cadre juridique et des enjeux économiques', 'Référencer les services en ligne de l’organisation et mesurer leur visibilité', 'Participer à l’évolution d’un site Web exploitant les données de l’organisation'], 'Présence en ligne'],
-  ['Travailler en mode projet', ['Analyser les objectifs et les modalités d’organisation d’un projet', 'Planifier les activités', 'Évaluer les indicateurs de suivi d’un projet et analyser les écarts'], 'Mode projet'],
-  ['Mettre à disposition des utilisateurs un service informatique', ['Réaliser les tests d’intégration et d’acceptation d’un service', 'Déployer un service', 'Accompagner les utilisateurs dans la mise en place d’un service'], 'Service informatique'],
-  ['Organiser son développement professionnel', ['Mettre en place son environnement d’apprentissage personnel', 'Mettre en œuvre des outils et stratégies de veille informationnelle', 'Gérer son identité professionnelle', 'Développer son projet professionnel'], 'Développement professionnel'],
-];
-// each row: title, article id opened on click, competences covered (1 = first column)
-$synthRealisations = [
-  'Réalisations en cours de formation' => [
-    ['AP C#', 'ap-csharp-slam', [4]],
-    ['AP M2L : installation du serveur LAMP', 'm2l-infrastructure', [1, 5]],
-    ['TP GLPI', 'glpi-inventory', [1]],
-    ['TP Gestion des incidents et des demandes', 'glpi-tickets', [2]],
-    ['AP Electronitech', 'electronitech-web', [3, 5]],
-    ['AP2 Océane : PHP et SQL', 'ap2-php-sql', [3, 4]],
-    ['AP Mediateq C#', 'mediateq-csharp', [2, 4]],
-    ['TP CV et empreinte numérique', 'cv-empreinte', [3, 6]],
-    ['TP Portfolio avec WordPress', 'portfolio-wordpress', [6]],
-  ],
-  'Réalisations en cours de stage de première année' => [
-    ['Mission 1 : React Native et API', 'react-native-stage', [4, 6]],
-    ['Mission 2 : Laravel 12', 'laravel-stage', [1, 3, 4, 5, 6]],
-  ],
-  'Réalisations en cours de stage de seconde année' => [
-    ['Mission 1 : Kadviser, modélisation 3D', 'kadviser-model3d', [4]],
-    ['Mission 2 : amélioration du site web Kadviser', 'kadviser-themes', [3, 4, 5]],
-  ],
-];
-// each article / project belongs to one row of the tableau de synthèse: period (row group), row title, competences
-$synthPeriods = [['formation', 'Formation'], ['stage1', 'Stage 1re année'], ['stage2', 'Stage 2e année']];
-$synthArticleMap = [];
-foreach (array_values($synthRealisations) as $p => $rows) {
-  foreach ($rows as [$title, $article, $covered]) {
-    $synthArticleMap[$article] = ['period' => $synthPeriods[$p][0], 'periodLabel' => $synthPeriods[$p][1], 'row' => $title, 'competences' => $covered];
-  }
-}
 // "Tableau de synthèse" line of the project cards, same as the article cards:
 // row of the table, then short C1–C6 badges (full competence name on hover)
 function synthLabel(string $article): string {
@@ -161,62 +59,7 @@ function synthLabel(string $article): string {
 </head>
 <body>
 
-<nav>
-  <div class="container">
-    <a class="logo" href="#top" aria-label="Jamar Carty, retour à l’accueil"><img class="logo-mark" src="logo-jc.svg" alt=""><span><span class="neon-name">Jamar</span> <span class="neon-name">Carty</span></span></a>
-    <button class="nav-menu-toggle" type="button" aria-expanded="false" aria-controls="siteNavLinks">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
-      <span class="menu-toggle-label">Menu</span>
-    </button>
-    <div class="site-menu" id="siteNavLinks">
-      <ul class="menu-list">
-        <li class="menu-group" data-group="e5">
-          <button type="button" class="menu-top" aria-expanded="false" aria-controls="menu-e5">Épreuve E5<svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div class="menu-panel" id="menu-e5">
-          <p class="menu-panel-k">Épreuve E5 · bloc 1</p>
-          <a href="#epreuve-e5" data-t="epreuve-e5"><span class="menu-ico" style="--c:var(--indigo)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="menu-txt"><strong>Modalités</strong><small>Déroulé de l’oral, dossier, plan</small></span></a>
-          <a href="#synthese" data-t="synthese"><span class="menu-ico" style="--c:var(--amber)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span><span class="menu-txt"><strong>Tableau de synthèse</strong><small>Réalisations × compétences</small></span></a>
-          <a href="#conclusion" data-t="conclusion"><span class="menu-ico" style="--c:var(--green)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg></span><span class="menu-txt"><strong>Conclusion</strong><small>Bilan et message au jury</small></span></a>
-          <button type="button" class="menu-present" data-present-start><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Lancer le mode présentation<kbd>P</kbd></button>
-          </div>
-        </li>
-        <li class="menu-group" data-group="parcours">
-          <button type="button" class="menu-top" aria-expanded="false" aria-controls="menu-parcours">Parcours<svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div class="menu-panel" id="menu-parcours">
-          <p class="menu-panel-k">Mon parcours</p>
-          <a href="#profil" data-t="profil"><span class="menu-ico" style="--c:var(--indigo)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/></svg></span><span class="menu-txt"><strong>Profil</strong><small>Qui je suis, mon objectif</small></span></a>
-          <a href="#formation" data-t="formation"><span class="menu-ico" style="--c:var(--coral)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg></span><span class="menu-txt"><strong>Formation</strong><small>BTS SIO SLAM, ICOF puis AFIP</small></span></a>
-          <a href="#motivation" data-t="motivation"><span class="menu-ico" style="--c:var(--green)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span class="menu-txt"><strong>Motivation</strong><small>Ce qui me fait avancer</small></span></a>
-          <a href="#experience" data-t="experience"><span class="menu-ico" style="--c:var(--amber)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span><span class="menu-txt"><strong>Expérience</strong><small>Stages et missions</small></span></a>
-          </div>
-        </li>
-        <li class="menu-group" data-group="realisations">
-          <button type="button" class="menu-top" aria-expanded="false" aria-controls="menu-realisations">Réalisations<svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div class="menu-panel" id="menu-realisations">
-          <p class="menu-panel-k">Mes réalisations</p>
-          <a href="#projets" data-t="projets"><span class="menu-ico" style="--c:var(--mint)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></span><span class="menu-txt"><strong>Projets</strong><small>Les réalisations principales</small></span></a>
-          <a href="#articles" data-t="articles"><span class="menu-ico" style="--c:var(--coral)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14.5"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20M8 7h8M8 11h8"/></svg></span><span class="menu-txt"><strong>Articles & TP</strong><small>13 fiches détaillées avec captures</small></span></a>
-          </div>
-        </li>
-        <li class="menu-group" data-group="profil-pro">
-          <button type="button" class="menu-top" aria-expanded="false" aria-controls="menu-profil-pro">Compétences<svg class="menu-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div class="menu-panel" id="menu-profil-pro">
-          <p class="menu-panel-k">Compétences et veille</p>
-          <a href="#competences" data-t="competences"><span class="menu-ico" style="--c:var(--indigo)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg></span><span class="menu-txt"><strong>Compétences techniques</strong><small>Langages, frameworks, outils</small></span></a>
-          <a href="#atouts" data-t="atouts"><span class="menu-ico" style="--c:var(--mint)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z"/></svg></span><span class="menu-txt"><strong>Atouts & certificats</strong><small>Qualités, langues, attestations</small></span></a>
-          <a href="#veille" data-t="veille"><span class="menu-ico" style="--c:var(--amber)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 7v4l3 2"/></svg></span><span class="menu-txt"><strong>Veille technologique</strong><small>Inoreader, sources suivies</small></span></a>
-          </div>
-        </li>
-      </ul>
-      <div class="menu-end">
-        <a class="menu-social" href="https://www.linkedin.com/in/jamar-carty" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de Jamar Carty" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.35V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg><span>LinkedIn</span></a>
-        <a class="menu-social" href="https://github.com/jamar603" target="_blank" rel="noopener noreferrer" aria-label="GitHub de Jamar Carty" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 8.36 22.91c.58.1.79-.25.79-.56v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.75 1.18 1.75 1.18 1.02 1.74 2.68 1.24 3.33.95.1-.74.4-1.24.73-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.15 1.17a10.9 10.9 0 0 1 5.74 0c2.19-1.48 3.15-1.17 3.15-1.17.62 1.58.23 2.75.11 3.04.73.8 1.18 1.82 1.18 3.08 0 4.41-2.68 5.38-5.24 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg><span>GitHub</span></a>
-        <a class="menu-social menu-social-ino" href="https://www.inoreader.com/" target="_blank" rel="noopener" data-veille="inoreader" aria-label="Inoreader : mon outil de veille" title="Inoreader · ma veille"><img src="images/logo-inoreader-icon.svg" alt="" width="18" height="18"><span>Inoreader</span></a>
-        <a class="menu-cta" href="#contact" data-t="contact">Contact<span aria-hidden="true">→</span></a>
-      </div>
-    </div>
-  </div>
-</nav>
+<?php require __DIR__ . '/php/site-nav.php'; ?>
 
 <section class="hero" id="accueil" data-step-label="Accueil">
   <div class="container">
@@ -285,15 +128,6 @@ function synthLabel(string $article): string {
 </div>
 
 <?php
-// which réalisations prove each competence (from the tableau de synthèse)
-$e5Coverage = array_fill(1, count($synthCompetences), []);
-foreach ($synthRealisations as $rows) {
-  foreach ($rows as [$title, $article, $covered]) {
-    foreach ($covered as $c) $e5Coverage[$c][] = [$title, $article];
-  }
-}
-$e5Covered = count(array_filter($e5Coverage));
-$e5Total = array_sum(array_map('count', $synthRealisations));
 // oral plan: phase 1 lasts 10 minutes at most
 $e5Plan = [
   ['#profil', 'Qui je suis', 'Profil, formation, projet', '1 min 30'],
@@ -600,63 +434,6 @@ foreach ($synthRealisations as $period => $rows) {
   </div>
 </section>
 
-<?php
-// articles (fiches) read once: tableau de synthèse panels and table loupe
-$articlesJson = json_decode((string) @file_get_contents(__DIR__ . '/articles.json'), true) ?: [];
-// competences of the bloc 1, one by one (panels of the tableau de synthèse, shown when a competence is picked): what each one means, what I did for it in each réalisation
-// (the sentence of the "Compétences mobilisées" part of the article) and the other documents that support it
-$e5Descriptions = [
-  1 => 'Connaître et suivre les ressources informatiques de l’organisation (matériel, logiciels, comptes), contrôler les droits d’accès et assurer la continuité du service.',
-  2 => 'Recevoir, suivre et traiter les incidents et les demandes des utilisateurs, y compris les demandes d’évolution d’une application.',
-  3 => 'Contribuer à l’image numérique de l’organisation : site web, médias professionnels et visibilité, dans le respect du cadre juridique.',
-  4 => 'Analyser les objectifs d’un projet, planifier les tâches et suivre l’avancement avec des outils adaptés (sprints, Kanban, tickets).',
-  5 => 'Tester, déployer et accompagner la mise en service d’une application ou d’un service pour ses utilisateurs.',
-  6 => 'Se former en continu, mener une veille technologique et gérer son identité professionnelle.',
-];
-$articleById = array_column($articlesJson, null, 'id');
-$e5Done = array_fill(1, count($synthCompetences), []);
-foreach ($synthRealisations as $rows) {
-  foreach ($rows as [$title, $article, $covered]) {
-    $proofs = [];
-    foreach ($articleById[$article]['sections'] ?? [] as $part) {
-      if (!empty($part['competences'])) $proofs = $part['competences'];
-    }
-    foreach ($covered as $c) {
-      $e5Done[$c][] = ['title' => $title, 'article' => $article, 'period' => $synthArticleMap[$article]['periodLabel'] ?? '', 'proof' => $proofs[(string) $c] ?? ''];
-    }
-  }
-}
-// other evidence: attestations (section Atouts, opened in the certificate viewer), documents of the articles
-$e5Extras = array_fill(1, count($synthCompetences), []);
-$certIndex = 0;
-foreach ($certificats as $cert) {
-  $groupStart = $certIndex;
-  $byComp = [];
-  foreach ($cert['docs'] as $k => $doc) {
-    foreach ($doc['skills'] as $n) {
-      $byComp[$n] ??= ['doc' => $certIndex, 'modules' => []];
-      $byComp[$n]['modules'][] = $k + 1;
-    }
-    $certIndex++;
-  }
-  ksort($byComp);
-  foreach ($byComp as $n => $m) {
-    $label = $cert['title'];
-    if (count($cert['docs']) > 1) $label .= ' · module' . (count($m['modules']) > 1 ? 's ' : ' ') . implode(', ', $m['modules']);
-    $e5Extras[$n][] = ['kind' => 'Attestation', 'label' => $label, 'href' => 'images/certifications/' . $cert['docs'][$m['doc'] - $groupStart]['file'], 'cert' => $m['doc']];
-  }
-}
-foreach ($articlesJson as $item) {
-  foreach ($item['documents'] ?? [] as $doc) {
-    foreach ($synthArticleMap[$item['id']]['competences'] ?? [] as $n) {
-      $e5Extras[$n][] = ['kind' => 'Document', 'label' => ucfirst(preg_replace('/^Télécharger (la |le )?/u', '', $doc['label'])) . ' · ' . ($item['title'] ?? ''), 'href' => $doc['href']];
-    }
-  }
-}
-$e5Extras[6][] = ['kind' => 'Veille', 'label' => 'Fiche de veille technologique', 'href' => 'veille-technologique.pdf', 'veille' => 'pdf'];
-$e5Extras[6][] = ['kind' => 'Identité pro', 'label' => 'Mon CV', 'href' => 'CVJAMAR-C.pdf'];
-$e5Extras[6][] = ['kind' => 'Identité pro', 'label' => 'Profil LinkedIn', 'href' => 'https://www.linkedin.com/in/jamar-carty', 'external' => true];
-?>
 <section id="synthese">
   <div class="container">
     <div class="section-head">
@@ -696,6 +473,7 @@ foreach ($synthCompetences as $i => [$label, $skills, $short]) {
         <p class="sf-k"><?= e($kicker) ?></p>
         <h3><?= e($heading) ?></h3>
         <p class="sf-desc"><?= e($text) ?></p>
+        <a class="sf-page" href="<?= e(category_url($n)) ?>">Page de la compétence C<?= $n ?> <span aria-hidden="true">→</span></a>
 <?php if ($n && $e5Extras[$n]): ?>
         <p class="sf-extras"><span>Preuves :</span><?php foreach ($e5Extras[$n] as $extra): ?> <a href="<?= e($extra['href']) ?>" target="_blank" rel="noopener<?= !empty($extra['external']) ? ' noreferrer' : '' ?>"<?= isset($extra['cert']) ? ' data-open-cert="' . $extra['cert'] . '"' : '' ?><?= isset($extra['veille']) ? ' data-veille="' . e($extra['veille']) . '"' : '' ?>><?= e($extra['label']) ?></a><?php endforeach; ?></p>
 <?php endif; ?>
