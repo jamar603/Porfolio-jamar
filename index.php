@@ -1004,11 +1004,11 @@ foreach ($articlesJson as $item) {
               <stop offset="0" stop-color="#60a5fa"/><stop offset=".5" stop-color="#a5b4fc"/><stop offset="1" stop-color="#e5b567"/>
             </linearGradient>
           </defs>
-          <path class="road-path" pathLength="1" d="M125 150 C 250 150, 250 62, 375 62"/>
-          <path class="road-path" pathLength="1" d="M125 150 C 250 150, 250 238, 375 238"/>
-          <path class="road-path road-path-2" pathLength="1" d="M375 62 C 500 62, 500 150, 625 150"/>
-          <path class="road-path road-path-2" pathLength="1" d="M375 238 C 500 238, 500 150, 625 150"/>
-          <path class="road-path road-path-3 road-future" pathLength="1" d="M625 150 L 875 150"/>
+          <path class="road-path" pathLength="1" d="M100 150 C 200 150, 200 62, 300 62"/>
+          <path class="road-path" pathLength="1" d="M100 150 C 200 150, 200 238, 300 238"/>
+          <path class="road-path road-path-2" pathLength="1" d="M300 62 C 400 62, 400 150, 500 150"/>
+          <path class="road-path road-path-2" pathLength="1" d="M300 238 C 400 238, 400 150, 500 150"/>
+          <path class="road-path road-path-3 road-future" pathLength="1" d="M500 150 L 900 150"/>
         </svg>
         <div class="road-node road-start" style="--d:0">
           <span class="road-year">2027</span>
@@ -1026,12 +1026,17 @@ foreach ($articlesJson as $item) {
           <strong>Licence pro DevOps</strong>
           <span>CI/CD, conteneurs, mise en production</span>
         </div>
-        <div class="road-node road-spec" style="--d:2">
+        <div class="road-node road-master" style="--d:2">
+          <span class="road-year">2028 – 2030</span>
+          <strong>Master informatique</strong>
+          <span>Bac+5</span>
+        </div>
+        <div class="road-node road-spec" style="--d:3">
           <span class="road-year">Spécialisation</span>
           <strong>Automatisation et cybersécurité</strong>
           <span>Sécuriser et automatiser les services</span>
         </div>
-        <div class="road-node road-goal" style="--d:3">
+        <div class="road-node road-goal" style="--d:4">
           <span class="road-year">Plus tard</span>
           <strong>Ma propre entreprise</strong>
           <span>Services web et sécurité</span>
