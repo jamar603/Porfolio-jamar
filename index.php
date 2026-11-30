@@ -45,10 +45,6 @@ function synthLabel(string $article): string {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1120">
-<script>
-  // the light theme was removed: forget a choice saved before
-  try { localStorage.removeItem('theme'); } catch (e) {}
-</script>
 <title>Jamar Carty — Portfolio épreuve E5 · BTS SIO SLAM</title>
 <meta name="description" content="Portfolio de Jamar Carty pour l’épreuve E5 du BTS SIO option SLAM à l’AFIP : parcours de professionnalisation, tableau de synthèse et réalisations couvrant les compétences du bloc 1.">
 <link rel="preconnect" href="https://fonts.googleapis.com">

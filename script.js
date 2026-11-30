@@ -1,3 +1,6 @@
+// the light theme was removed: forget a choice saved before
+try { localStorage.removeItem('theme'); } catch (e) {}
+
 // nav active state: the section crossing the middle of the screen
 // (computed from real positions: sections may be scaled with CSS zoom, which IntersectionObserver ignores)
 const navLinks = document.querySelectorAll('.site-menu a[data-t]');

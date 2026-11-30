@@ -31,6 +31,17 @@ $html = str_replace(
 );
 $html = preg_replace('/\s*<a class="footer-admin".*?<\/a>/s', '', $html);
 
+// GitHub Pages sends no security headers (php/bootstrap.php does on a PHP server): the same policy goes
+// in <meta> tags, adapted to the static site (contact form posted to FormSubmit, no admin area)
+$securityMeta = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; "
+    . "script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    . "font-src https://fonts.gstatic.com; img-src 'self' data: https://static.wixstatic.com; "
+    . "connect-src 'self' https://formsubmit.co; form-action https://formsubmit.co; "
+    . "base-uri 'self'; object-src 'none'; upgrade-insecure-requests\">\n"
+    . "<meta name=\"referrer\" content=\"strict-origin-when-cross-origin\">\n";
+$secure = fn(string $page): string => preg_replace('/<meta charset="utf-8">\s*/i', '$0' . $securityMeta, $page, 1);
+$html = $secure($html);
+
 // cache busting: phones keep style.css and scripts cached, so a new deploy could show new HTML with old CSS
 $bust = fn(string $html): string => preg_replace_callback('/(href|src)="([\w-]+\.(?:css|js))"/', function ($m) use ($root) {
     $file = $root . '/' . $m[2];
@@ -46,7 +57,7 @@ foreach (range(1, count($synthCompetences)) as $pageNumber) {
     $pageName = category_slug($pageNumber) . '.html';
     ob_start();
     require $root . '/' . category_slug($pageNumber) . '.php';
-    $categoryPages[$pageName] = $bust(ob_get_clean());
+    $categoryPages[$pageName] = $secure($bust(ob_get_clean()));
 }
 
 if (is_dir($out)) {
