@@ -2,7 +2,9 @@
 // six wide ribbons that bulge and twist, shaded like glossy fabric (navy body, teal sheen, soft specular),
 // casting soft shadows on the layers beneath and sinking into darkness at the edges.
 // Each page section has its own cloth form; scrolling morphs between them and stirs the folds.
-// The cursor moves the light across the satin.
+// The cursor moves the light across the satin, glows softly under it and stirs the folds it passes over;
+// entering a new section sends a gentle swell through the cloth, and a thin iridescent sheen
+// (blue to coral, the site's two accents) runs along the twisted edges.
 (() => {
   const canvas = document.createElement('canvas');
   canvas.className = 'bg-canvas';
@@ -22,7 +24,15 @@
       return /intel|swiftshader|llvmpipe|microsoft basic/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
     } catch { return false; }
   })();
-  const FRAME_GAP = coarse ? 15 : weakGpu ? 1000 / 30 - 2 : 0;
+  // the 30 fps step is only taken while the GPU is busy elsewhere: the 3D hero drawing (window.__heroAt)
+  // or the page scrolling; the rest of the time the satin runs at the display rate, so it stays fluid
+  const HALF_RATE = 1000 / 30 - 2;
+  let scrollingUntil = 0;
+  const frameGap = now => {
+    if (coarse) return 15;
+    if (!weakGpu) return 0;
+    return now - (window.__heroAt || -1e9) < 250 || now < scrollingUntil ? HALF_RATE : 0;
+  };
 
   const VERTEX = `#version 300 es
 void main() {
@@ -47,6 +57,10 @@ uniform float uWidth;  // ribbon width
 uniform float uTwist;  // how far ribbons roll over
 uniform vec2 uSpot;    // where the cloth sits in the frame
 uniform float uHue;    // 0 teal, 1 the site's blue
+uniform vec2 uPtr;     // cursor position in cloth space
+uniform float uStir;   // cursor speed, 0..1: ripples the folds under it
+uniform float uGlow;   // 0 without a mouse, 1 once the mouse has moved
+uniform float uPulse;  // 1 when a new section comes in, fades to 0
 out vec4 outColor;
 
 float hash(vec2 p) {
@@ -60,10 +74,14 @@ vec4 ribbon(vec2 p, float i, float t, vec3 L, float px, out float shadow) {
   float ang = uAngle + 0.22 * sin(i * 2.1);               // each ribbon sweeps at its own diagonal
   vec2 q = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * p;
   float x = q.x + uRoll * (0.6 + i * 0.12);               // scrolling slides the folds along, never off screen
-  float centre = uAmp * sin(x * uFreq + t * 0.55 + i * 1.3)
-               + uAmp * 0.42 * sin(x * uFreq * 2.2 - t * 0.38 + i * 2.7 + uSwirl * 2.0)
+  float amp = uAmp * (1.0 + 0.28 * uPulse);
+  vec2 dp = p - uPtr;
+  float near = exp(-dot(dp, dp) * 2.6);                    // how close this point lies to the cursor
+  float centre = amp * sin(x * uFreq + t * 0.55 + i * 1.3)
+               + amp * 0.42 * sin(x * uFreq * 2.2 - t * 0.38 + i * 2.7 + uSwirl * 2.0)
+               + uStir * 0.14 * near * sin(x * 3.2 - uTime * 2.2 + i * 1.7)
                + (i - 2.5) * uSpread;
-  float halfW = uWidth * (1.0 + 0.42 * sin(x * 1.25 + t * 0.47 + i * 0.9));
+  float halfW = uWidth * (1.0 + 0.42 * sin(x * 1.25 + t * 0.47 + i * 0.9)) * (1.0 + 0.1 * uPulse * sin(x * 2.0 + i));
   float d = (q.y - centre) / halfW;                        // -1..1 across the ribbon
   shadow = 1.0 - 0.6 * exp(-max(abs(d) - 1.0, 0.0) * halfW / 0.09);
   if (abs(d) > 1.0) return vec4(0.0);
@@ -89,6 +107,11 @@ vec4 ribbon(vec2 p, float i, float t, vec3 L, float px, out float shadow) {
   vec3 glint = mix(vec3(0.55, 0.86, 0.95), vec3(0.55, 0.72, 0.95), uHue);
   vec3 col = mix(black, mix(navy, teal, smoothstep(0.3, 1.0, diffuse) * (1.0 - back * 0.6)), diffuse);
   col += teal * pow(nh, 6.0) * 0.5 + glint * pow(nh, 50.0) * 0.75;
+  // thin-film sheen on the twisted parts, drifting between the site's blue and coral
+  vec3 coral = vec3(0.95, 0.54, 0.5);
+  float film = 0.5 + 0.5 * sin(tw * 2.0 + x * 1.6 + i + t * 0.8);
+  col += mix(teal, coral, film * 0.6) * pow(nh, 14.0) * 0.24 * abs(sin(tw));
+  col += glint * near * uGlow * pow(nh, 20.0) * 0.35;      // the cursor catches a highlight on the cloth
   col *= mix(0.5, 1.0, i / 5.0);                           // ribbons further back sit in shadow
 
   float edge = 1.0 - smoothstep(1.0 - px / halfW * 1.5, 1.0, abs(d));
@@ -115,6 +138,9 @@ void main() {
   vec2 c = uv - uSpot;
   float spot = exp(-dot(c * vec2(1.1, 1.0), c * vec2(1.1, 1.0)) * 1.8);
   col = mix(vec3(0.02, 0.03, 0.055), col, 0.3 + 0.7 * spot);
+  vec2 dc = p - uPtr;
+  col += vec3(0.12, 0.24, 0.52) * 0.07 * uGlow * exp(-dot(dc, dc) * 1.4); // soft light pooled under the cursor
+  col *= 1.0 + 0.08 * uPulse;
 
   col += (hash(gl_FragCoord.xy + fract(uTime * 7.0)) - 0.5) / 255.0; // dither away banding
   outColor = vec4(max(col, 0.0), 1.0) * uFade;
@@ -130,7 +156,7 @@ void main() {
   ];
   const KEYS = ['angle', 'spread', 'amp', 'freq', 'width', 'twist', 'hue'];
 
-  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0, fx: 0, fy: 0, stir: 0, glow: 0, seen: false };
   const scroll = { current: window.scrollY, swirl: 0 };
   let anchors = [0]; // page offsets where each form takes over: top of page, then every section
   let pageHeight = 0; // cached with the anchors: reading scrollHeight every frame would force a layout
@@ -146,6 +172,8 @@ void main() {
   let previous = 0;
   let fadeIn = 0;
   let slowFrames = 0;
+  let pulse = 0;
+  let section = -1; // section under the middle of the viewport, a change sends a swell through the cloth
 
   const damp = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt);
   const easeOutCubic = t => 1 - (1 - t) ** 3;
@@ -165,7 +193,7 @@ void main() {
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
     gl.useProgram(program);
-    ['uRes', 'uTime', 'uRoll', 'uLight', 'uFade', 'uSwirl', 'uAngle', 'uSpread', 'uAmp', 'uFreq', 'uWidth', 'uTwist', 'uSpot', 'uHue']
+    ['uRes', 'uTime', 'uRoll', 'uLight', 'uFade', 'uSwirl', 'uAngle', 'uSpread', 'uAmp', 'uFreq', 'uWidth', 'uTwist', 'uSpot', 'uHue', 'uPtr', 'uStir', 'uGlow', 'uPulse']
       .forEach(name => { uniforms[name] = gl.getUniformLocation(program, name); });
   };
 
@@ -219,9 +247,21 @@ void main() {
     const before = scroll.current;
     scroll.current = damp(scroll.current, window.scrollY, 4, dt);
     scroll.swirl = damp(scroll.swirl, Math.min(Math.abs(scroll.current - before) / dt / 3000, 0.6), 2.5, dt);
-    form = damp(form, targetForm(), 2.2, dt);
-    pointer.x = damp(pointer.x, pointer.tx, 1.5, dt);
+    const target = targetForm();
+    form = damp(form, target, 2.2, dt);
+    const current = Math.round(target);
+    if (section !== -1 && current !== section) pulse = 1;
+    section = current;
+    pulse = damp(pulse, 0, 1.1, dt);
+    pointer.x = damp(pointer.x, pointer.tx, 1.5, dt);   // the light follows slowly
     pointer.y = damp(pointer.y, pointer.ty, 1.5, dt);
+    const fx = damp(pointer.fx, pointer.tx, 7, dt);     // the ripple and glow follow closely
+    const fy = damp(pointer.fy, pointer.ty, 7, dt);
+    const speed = Math.hypot(fx - pointer.fx, fy - pointer.fy) / dt;
+    pointer.fx = fx;
+    pointer.fy = fy;
+    pointer.stir = damp(pointer.stir, Math.min(speed / 1.6, 1), speed / 1.6 > pointer.stir ? 6 : 1.4, dt);
+    pointer.glow = damp(pointer.glow, pointer.seen ? 1 : 0, 2, dt);
     fadeIn = Math.min(1, fadeIn + dt / 1.6);
   };
 
@@ -240,13 +280,19 @@ void main() {
     gl.uniform1f(uniforms.uSwirl, scroll.swirl);
     KEYS.forEach(key => gl.uniform1f(uniforms[`u${key[0].toUpperCase()}${key.slice(1)}`], mix(key)));
     gl.uniform2f(uniforms.uSpot, a.spot[0] + (b.spot[0] - a.spot[0]) * f, a.spot[1] + (b.spot[1] - a.spot[1]) * f);
+    // cursor from -1..1 screen units to the cloth space of the shader (shortest side = 2.6)
+    const unit = 2.6 / Math.max(1, Math.min(width, height));
+    gl.uniform2f(uniforms.uPtr, pointer.fx * width * 0.5 * unit, pointer.fy * height * 0.5 * unit);
+    gl.uniform1f(uniforms.uStir, reducedMotion.matches ? 0 : pointer.stir);
+    gl.uniform1f(uniforms.uGlow, pointer.glow);
+    gl.uniform1f(uniforms.uPulse, reducedMotion.matches ? 0 : pulse);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
   // drop the resolution step by step while frames keep running long
-  const adapt = elapsed => {
-    // at 30 fps every frame lasts 0.033 s: late means slower than ~24 fps there
-    slowFrames = elapsed > (FRAME_GAP > 20 ? 0.042 : 0.024) ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+  const adapt = (elapsed, gap) => {
+    // late = clearly longer than the frame rate aimed at (60 fps, or 30 fps while the GPU is shared)
+    slowFrames = elapsed > (gap > 20 ? 0.042 : 0.024) ? slowFrames + 1 : Math.max(0, slowFrames - 1);
     if (slowFrames > 45 && scale > 0.3) {
       slowFrames = 0;
       scale *= 0.8;
@@ -257,7 +303,8 @@ void main() {
   const loop = now => {
     // 120 Hz phones would shade every pixel twice as often for no visible gain
     // weak GPU: never on the same frame as the 3D hero (window.__gpuFrame), the two scenes alternate
-    if (FRAME_GAP && previous && (now - previous < FRAME_GAP || (weakGpu && window.__gpuFrame === now))) {
+    const gap = frameGap(now);
+    if (gap && previous && (now - previous < gap || (weakGpu && window.__gpuFrame === now))) {
       frame = requestAnimationFrame(loop);
       return;
     }
@@ -266,7 +313,7 @@ void main() {
     update(elapsed);
     draw();
     window.__gpuFrame = now;
-    adapt(elapsed);
+    adapt(elapsed, gap);
     frame = requestAnimationFrame(loop);
   };
 
@@ -289,11 +336,13 @@ void main() {
 
   window.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse') return;
+    pointer.seen = true;
     pointer.tx = (event.clientX / width) * 2 - 1;
     pointer.ty = 1 - (event.clientY / height) * 2;
   }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => { pointer.seen = false; });
   window.addEventListener('resize', () => { resize(); if (reducedMotion.matches) draw(); });
-  window.addEventListener('scroll', () => { if (reducedMotion.matches) { scroll.current = window.scrollY; form = targetForm(); draw(); } }, { passive: true });
+  window.addEventListener('scroll', () => { scrollingUntil = performance.now() + 200; if (reducedMotion.matches) { scroll.current = window.scrollY; form = targetForm(); draw(); } }, { passive: true });
   document.addEventListener('visibilitychange', start);
   reducedMotion.addEventListener('change', start);
   canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); cancelAnimationFrame(frame); });
