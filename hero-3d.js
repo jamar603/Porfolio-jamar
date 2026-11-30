@@ -576,6 +576,7 @@ try {
 
     renderer.render(scene, camera);
     window.__gpuFrame = time;
+    window.__heroAt = time; // background.js steps down to 30 fps on weak GPUs while this scene draws
     if (!still) adapt(dt);
     animationFrame = still || document.hidden || !inView ? 0 : requestAnimationFrame(render);
   };
