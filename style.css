@@ -2692,6 +2692,26 @@ nav .container{ max-width:1520px; }
 .conclu-anim .road-path{ stroke-dasharray:4 4; stroke-dashoffset:4; }
 .conclu-anim.is-in .road-path{ stroke-dashoffset:0; }
 
+/* Conclusion: five steps on the curve (BTS, licence, master, specialisation, company) */
+.road{ grid-template-columns:repeat(5,minmax(0,1fr)); }
+.road-master{ grid-column:3; grid-row:2; border-color:rgba(165,180,252,.5); }
+.road-spec{ grid-column:4; }
+.road-goal{ grid-column:5; }
+@media (min-width:1100px){
+  .road{ column-gap:clamp(22px,2.2vw,40px); }
+  .road-node{ padding:16px clamp(14px,1.2vw,22px); }
+  .road-node strong{ font-size:clamp(18px,1.5vw,24px); }
+  .road-year{ letter-spacing:.06em; }
+}
+/* too narrow for five columns: vertical path */
+@media (max-width:1099px){
+  .road{ grid-template-columns:1fr; grid-template-rows:none; row-gap:12px; min-height:0; padding-left:26px; }
+  .road::before{ content:""; position:absolute; top:12px; bottom:12px; left:8px; width:2px; border-radius:2px; background:linear-gradient(180deg,var(--indigo),var(--mint) 60%,var(--amber)); }
+  .road-curves{ display:none; }
+  .road-node,.road-or{ grid-column:1 !important; grid-row:auto !important; }
+  .road-or{ justify-self:start; }
+}
+
 /* ===== Fun & professional touches: interactive terminal, live project previews, "en dehors du code", Konami ===== */
 
 /* interactive terminal (terminal.js) */
