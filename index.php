@@ -989,7 +989,7 @@ foreach ($articlesJson as $item) {
         <p class="conclu-speech-k">Mon message au jury</p>
         <blockquote>
           <p><strong><?= $e5Total ?> réalisations</strong>, <strong>6 compétences sur 6</strong>, de l’ICOF à l’AFIP.</p>
-          <p>Objectif : BTS SIO en 2027, puis <strong>bac+3</strong> en <strong>automatisation et cybersécurité</strong>.</p>
+          <p>Objectif : BTS SIO en 2027, puis <strong>licence</strong> et <strong>master informatique</strong>, spécialisation <strong>automatisation et cybersécurité</strong>.</p>
         </blockquote>
         <figcaption>Jamar Carty</figcaption>
       </figure>
