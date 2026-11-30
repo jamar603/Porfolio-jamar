@@ -1109,10 +1109,6 @@ foreach ($articlesJson as $item) {
           <div class="row-text"><div class="k">Veille technologique</div><a class="v" href="https://www.inoreader.com/" target="_blank" rel="noopener" data-veille="inoreader">Inoreader · mes flux RSS</a></div>
         </div>
         <div class="row">
-          <div class="row-icon" style="background:var(--coral-soft);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#f28b82" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 14 21 3"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg></div>
-          <div class="row-text"><div class="k">Portfolio</div><a class="v" href="https://jamarcarty131.wixsite.com/portfoliojamarcarty" target="_blank" rel="noopener">Mon portfolio en ligne</a></div>
-        </div>
-        <div class="row">
           <div class="row-icon" style="background:var(--coral-soft);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#f28b82" stroke-width="2"><path d="M12 21s-7-6-7-11a7 7 0 1114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
           <div class="row-text"><div class="k">Localisation</div><div class="v">Lyon, France</div></div>
         </div>

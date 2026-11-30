@@ -14,15 +14,17 @@
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const coarse = window.matchMedia('(pointer: coarse)').matches; // phones and tablets: lighter buffer, 60 fps cap
-  // integrated GPUs (Intel laptops) also draw the 3D hero: the slow satin is drawn at 30 fps there,
-  // which leaves the GPU to the scroll itself (the difference does not show on this slow motion)
+  // integrated GPUs (Intel laptops) also draw the 3D hero: while that scene is drawing, the satin steps
+  // down to 30 fps and the two alternate frames; everywhere else (and while scrolling, when the hero pauses)
+  // it follows the display rate, so the cloth moves as smoothly as the page during navigation
   const weakGpu = !coarse && (() => {
     try {
       const info = gl.getExtension('WEBGL_debug_renderer_info');
       return /intel|swiftshader|llvmpipe|microsoft basic/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '');
     } catch { return false; }
   })();
-  const FRAME_GAP = coarse ? 15 : weakGpu ? 1000 / 30 - 2 : 0;
+  const HALF_RATE = 1000 / 30 - 2;
+  const frameGap = now => (coarse ? 15 : weakGpu && now - (window.__heroAt || -1e9) < 250 ? HALF_RATE : 0);
 
   const VERTEX = `#version 300 es
 void main() {
@@ -146,6 +148,7 @@ void main() {
   let previous = 0;
   let fadeIn = 0;
   let slowFrames = 0;
+  let lastGap = 0;
 
   const damp = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt);
   const easeOutCubic = t => 1 - (1 - t) ** 3;
@@ -183,7 +186,7 @@ void main() {
     if (w === width && Math.abs(h - height) < height * 0.25) return;
     width = w;
     height = h;
-    scale = Math.min(window.devicePixelRatio || 1, 1.5) * (coarse ? 0.42 : width < 700 ? 0.5 : 0.6);
+    scale = Math.min(window.devicePixelRatio || 1, 1.5) * (coarse ? 0.42 : width < 700 || weakGpu ? 0.5 : 0.6);
     sizeBuffer();
   };
 
@@ -244,9 +247,9 @@ void main() {
   };
 
   // drop the resolution step by step while frames keep running long
-  const adapt = elapsed => {
-    // at 30 fps every frame lasts 0.033 s: late means slower than ~24 fps there
-    slowFrames = elapsed > (FRAME_GAP > 20 ? 0.042 : 0.024) ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+  const adapt = (elapsed, gap) => {
+    // late = clearly longer than the rate aimed at (60 fps, or 30 fps while the GPU is shared with the hero)
+    slowFrames = elapsed > (gap > 20 ? 0.042 : 0.024) ? slowFrames + 1 : Math.max(0, slowFrames - 1);
     if (slowFrames > 45 && scale > 0.3) {
       slowFrames = 0;
       scale *= 0.8;
@@ -257,16 +260,20 @@ void main() {
   const loop = now => {
     // 120 Hz phones would shade every pixel twice as often for no visible gain
     // weak GPU: never on the same frame as the 3D hero (window.__gpuFrame), the two scenes alternate
-    if (FRAME_GAP && previous && (now - previous < FRAME_GAP || (weakGpu && window.__gpuFrame === now))) {
+    const gap = frameGap(now);
+    if (gap && previous && (now - previous < gap || (weakGpu && window.__gpuFrame === now))) {
       frame = requestAnimationFrame(loop);
       return;
     }
     const elapsed = previous ? Math.min((now - previous) / 1000, 0.1) : 1 / 60;
+    // switching between 30 and 60 fps: a long frame right after the switch is not a slow GPU
+    const late = gap === lastGap ? elapsed : 0;
+    lastGap = gap;
     previous = now;
     update(elapsed);
     draw();
     window.__gpuFrame = now;
-    adapt(elapsed);
+    adapt(late, gap);
     frame = requestAnimationFrame(loop);
   };
 
