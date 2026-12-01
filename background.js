@@ -149,6 +149,7 @@ void main() {
   let fadeIn = 0;
   let slowFrames = 0;
   let lastGap = 0;
+  let bufferDirty = false;
 
   const damp = (from, to, rate, dt) => to + (from - to) * Math.exp(-rate * dt);
   const easeOutCubic = t => 1 - (1 - t) ** 3;
@@ -157,22 +158,31 @@ void main() {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
     return shader;
   };
 
-  const setup = () => {
-    program = gl.createProgram();
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT));
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  // asks the driver to build the program; no status is read here, so the page never waits for the compiler
+  const build = () => {
+    const built = gl.createProgram();
+    gl.attachShader(built, compile(gl.VERTEX_SHADER, VERTEX));
+    gl.attachShader(built, compile(gl.FRAGMENT_SHADER, FRAGMENT));
+    gl.linkProgram(built);
+    return built;
+  };
+
+  const setup = built => {
+    if (!gl.getProgramParameter(built, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(built) || 'shader program failed to link');
+    }
+    program = built;
     gl.useProgram(program);
     ['uRes', 'uTime', 'uRoll', 'uLight', 'uFade', 'uSwirl', 'uAngle', 'uSpread', 'uAmp', 'uFreq', 'uWidth', 'uTwist', 'uSpot', 'uHue']
       .forEach(name => { uniforms[name] = gl.getUniformLocation(program, name); });
   };
 
+  // resizing a canvas erases it: only called right before a draw, otherwise one blank frame flashes
   const sizeBuffer = () => {
+    bufferDirty = false;
     canvas.width = Math.max(1, Math.round(width * scale));
     canvas.height = Math.max(1, Math.round(height * scale));
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -187,7 +197,7 @@ void main() {
     width = w;
     height = h;
     scale = Math.min(window.devicePixelRatio || 1, 1.5) * (coarse ? 0.42 : width < 700 || weakGpu ? 0.5 : 0.6);
-    sizeBuffer();
+    bufferDirty = true;
   };
 
   const measureAnchors = () => {
@@ -221,15 +231,16 @@ void main() {
     if (anchorsDirty) measureAnchors(); // content (articles, images) can shift sections after load
     const before = scroll.current;
     scroll.current = damp(scroll.current, window.scrollY, 4, dt);
-    scroll.swirl = damp(scroll.swirl, Math.min(Math.abs(scroll.current - before) / dt / 3000, 0.6), 2.5, dt);
+    scroll.swirl = damp(scroll.swirl, Math.min(Math.abs(scroll.current - before) / Math.max(dt, 0.001) / 3000, 0.6), 2.5, dt);
     form = damp(form, targetForm(), 2.2, dt);
     pointer.x = damp(pointer.x, pointer.tx, 1.5, dt);
     pointer.y = damp(pointer.y, pointer.ty, 1.5, dt);
-    fadeIn = Math.min(1, fadeIn + dt / 1.6);
+    fadeIn = Math.min(1, fadeIn + dt / 0.5);
   };
 
   const draw = () => {
     if (!program) return;
+    if (bufferDirty) sizeBuffer();
     const k = Math.floor(form);
     const a = FORMS[k % FORMS.length];
     const b = FORMS[(k + 1) % FORMS.length];
@@ -253,7 +264,7 @@ void main() {
     if (slowFrames > 45 && scale > 0.3) {
       slowFrames = 0;
       scale *= 0.8;
-      sizeBuffer();
+      bufferDirty = true;
     }
   };
 
@@ -273,7 +284,9 @@ void main() {
     update(elapsed);
     draw();
     window.__gpuFrame = now;
-    adapt(late, gap);
+    // while the page loads, frames are late because the main thread is busy, not the GPU:
+    // judging then would lower the resolution for the whole visit
+    if (document.readyState === 'complete') adapt(late, gap);
     frame = requestAnimationFrame(loop);
   };
 
@@ -296,6 +309,7 @@ void main() {
 
   window.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse') return;
+    if (!width || !height) return; // not measured yet: dividing by 0 would turn the light into NaN for good
     pointer.tx = (event.clientX / width) * 2 - 1;
     pointer.ty = 1 - (event.clientY / height) * 2;
   }, { passive: true });
@@ -303,25 +317,39 @@ void main() {
   window.addEventListener('scroll', () => { if (reducedMotion.matches) { scroll.current = window.scrollY; form = targetForm(); draw(); } }, { passive: true });
   document.addEventListener('visibilitychange', start);
   reducedMotion.addEventListener('change', start);
-  canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); cancelAnimationFrame(frame); });
-  canvas.addEventListener('webglcontextrestored', () => { setup(); resize(); start(); });
+  canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); cancelAnimationFrame(frame); program = null; });
+  canvas.addEventListener('webglcontextrestored', () => boot());
+  window.addEventListener('pageshow', event => { if (event.persisted) start(); }); // back/forward cache
 
-  // started once the page has loaded: compiling the shader and measuring the sections are the heaviest
-  // work of the first second; the CSS background shows until then and the satin fades in over it
+  // started at once, without waiting for the images: the driver compiles the shader in the background while
+  // the page keeps loading, and the satin fades in over the CSS background as soon as the program is ready
+  let booting = 0;
   const boot = () => {
-    try {
-      setup();
-    } catch (error) {
-      console.warn('Satin background disabled:', error);
-      canvas.remove();
-      return;
-    }
-    resize();
-    measureAnchors();
-    form = targetForm(); // a reload halfway down the page starts on that section's form
-    start();
+    cancelAnimationFrame(booting);
+    if (gl.isContextLost()) return; // webglcontextrestored boots again
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+    const built = build();
+    const ready = () => {
+      if (gl.isContextLost()) return;
+      if (parallel && !gl.getProgramParameter(built, parallel.COMPLETION_STATUS_KHR)) {
+        booting = requestAnimationFrame(ready);
+        return;
+      }
+      try {
+        setup(built);
+      } catch (error) {
+        if (gl.isContextLost()) return;
+        console.warn('Satin background disabled:', error);
+        canvas.remove();
+        return;
+      }
+      resize();
+      measureAnchors();
+      scroll.current = window.scrollY;
+      form = targetForm(); // a reload halfway down the page starts on that section's form
+      start();
+    };
+    booting = requestAnimationFrame(ready);
   };
-  const later = () => ('requestIdleCallback' in window ? requestIdleCallback(boot, { timeout: 600 }) : setTimeout(boot, 50));
-  if (document.readyState === 'complete') later();
-  else window.addEventListener('load', later, { once: true });
+  boot();
 })();
