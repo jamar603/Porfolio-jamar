@@ -1142,10 +1142,10 @@ foreach ($articlesJson as $item) {
 <script src="admin/notify.js" defer></script>
 <?php endif; ?>
 
+<script src="background.js?v=<?= md5_file(__DIR__ . '/background.js') ?>"></script>
 <script src="script.js?v=<?= md5_file(__DIR__ . '/script.js') ?>"></script>
 <script src="articles.js"></script>
 <script src="nav.js"></script>
-<script src="background.js"></script>
 <script src="cursor.js"></script>
 <script src="certificats.js"></script>
 <script src="veille.js"></script>

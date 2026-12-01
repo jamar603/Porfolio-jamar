@@ -287,7 +287,7 @@ $cardIndex = 0;
   </div>
 </footer>
 
+<script src="background.js?v=<?= md5_file(__DIR__ . '/../background.js') ?>"></script>
 <script src="nav.js"></script>
-<script src="background.js"></script>
 </body>
 </html>
